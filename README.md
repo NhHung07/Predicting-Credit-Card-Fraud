@@ -126,4 +126,13 @@ Gợi ý tiền tố commit: `feat:` (thêm chức năng), `exp:` (thí nghiệm
 | `lgbm_a_v3` | GLM-Boosted Shallow LightGBM Digit-TE (`num_leaves=4`, `lr=0.02`) **[ML]** | **0.95084** ± 0.00310 | **0.95094** | **Best OOF Single** |
 | `xgb_b_v2` | 🛡️ **GLM-Boosted Shallow XGBoost GPU Digit-TE** (`max_depth=3`, `lr=0.02`) **[ML]** | **0.95073** ± 0.00311 | **0.95110** | **Bài nộp chính #2 (Best Single LB)** |
 | `ens_c_v2` | Ensemble Hill-Climb Probit-Rank (Nested-CV 10 Pure ML+DL Models) **[ML+DL]** | **0.95104** ± 0.00316 | **0.95121** | Ensemble v2 |
-| `ens_c_v3_balanced` | 🏆 **Ensemble Balanced Probit 6 Models (LGBM v3/v4 + XGB v2/v3 + CatBoost v2 + TabResNet DL)** **[ML+DL]** | **0.95104** ± 0.00314 | **0.95123** | **Bài nộp chính #1 (Best Pure ML+DL)** |
+| `ens_c_v3_balanced` | Ensemble Balanced Probit 6 Models (LGBM v3/v4 + XGB v2/v3 + CatBoost v2 + TabResNet DL) **[ML+DL]** | **0.95104** ± 0.00314 | **0.95123** | Ensemble v3 |
+| `glm_c_v2` / `glm_c_v3` | Spline + Hybrid Digit-TE GLM (`fe_v2` / `fe_v1+v2`) **[ML]** | **0.95011** ± 0.00314 | — | Nâng cấp Linear |
+| `mlp_c_v3` | Multi-Seed DCNv2 CrossNet + Periodic TabResNet + Prior-Shift Calibration **[DL]** | **0.95019** ± 0.00338 | — | Nâng cấp DL |
+| `realmlp_c_v1` / `tabm_c_v1` / `mlp_plr_c_v1` | Colab T4 PyTabKit DL Suite (`RealMLP` / `TabM-mini k=24` / `MLP-PLR`) **[DL]** | **0.95003** / **0.94992** / **0.94978** | — | Colab DL Diversity |
+| `realmlp_c_v2` | 🔥 **Colab T4 Wide Mish RealMLP v2** (`[384,384,384]`, `use_ls=False`, PLR 24×6, 2 seeds) **[DL]** | **0.95049** ± 0.00317 | **0.95057** | **Best Deep Learning** |
+| `cat_c_v4` | Hybrid `fe_v1+fe_v2` GLM-v1 Residual CatBoost GPU (`depth=4`, `border=254`) **[ML]** | **0.95058** ± 0.00316 | — | Nâng cấp Hybrid |
+| `xgb_b_v6` | Hybrid `fe_v1+fe_v2` GLM-v1 Residual XGBoost GPU (`max_depth=3`, 2 seeds) **[ML]** | **0.95091** ± 0.00306 | — | **Best XGBoost** |
+| `lgbm_a_v10` | 🚀 **Hybrid `fe_v1+fe_v2` GLM-v1 Residual LightGBM** (`num_leaves=6`, 2 seeds) **[ML]** | **0.95098** ± 0.00301 | **0.95125** | **Best OOF Single** |
+| `ens_c_v4_balanced` | 🛡️ **Balanced-Diverse Meta-Blend** (62% GBDT + 32% Pure DL + 6% GLM, 25 models) **[ML+DL]** | **0.95118** ± 0.00317 | **0.95123** | **Bài nộp đề xuất #2 (Safe Hedge)** |
+| `ens_c_v4` | 🏆 **Nested-CV Non-Neg Hybrid BCE-Opt (25 Pure ML+DL Models)** **[ML+DL]** | **0.95121** ± 0.00316 | **0.95131** | **Bài nộp chính #1 (Best Pure ML+DL)** |

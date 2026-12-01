@@ -1,10 +1,10 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
-Thí nghiệm: PyTorch Wide & Deep Periodic TabResNet (Deep Learning thuần túy - 5-Fold Stratified)
-Thành viên: C (Phạm Hồng Nam)
-Mã thí nghiệm: mlp_c_v2
-Họ mô hình: Deep Learning (Entity Embeddings + Periodic Numerical Embeddings + Wide Linear Skip + ResNet)
-100% Không sử dụng LLM.
+ThÃ­ nghiá»‡m: PyTorch Wide & Deep Periodic TabResNet (Deep Learning thuáº§n tÃºy - 5-Fold Stratified)
+ThÃ nh viÃªn: C (Pháº¡m Há»“ng Nam)
+MÃ£ thÃ­ nghiá»‡m: mlp_c_v2
+Há» mÃ´ hÃ¬nh: Deep Learning (Entity Embeddings + Periodic Numerical Embeddings + Wide Linear Skip + ResNet)
+100% KhÃ´ng sá»­ dá»¥ng LLM.
 """
 
 import copy
@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
 from shared.fe_digit_te import CAT_COLS, compute_fold_te_features, prepare_base_and_keys
 
-EXP_ID = "mlp_c_v2"
+EXP_ID = "tabresnet_c_v2"
 MEMBER = "C"
 SEED = 42
 N_SPLITS = 5
@@ -47,7 +47,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 class PeriodicEmbedding(nn.Module):
-    """Nhúng biến liên tục bằng hàm sin/cos đa tần số học được (Gorishniy et al., NeurIPS 2022)."""
+    """NhÃºng biáº¿n liÃªn tá»¥c báº±ng hÃ m sin/cos Ä‘a táº§n sá»‘ há»c Ä‘Æ°á»£c (Gorishniy et al., NeurIPS 2022)."""
 
     def __init__(self, in_features: int, n_bins: int = 8, sigma: float = 0.05):
         super().__init__()
@@ -59,7 +59,7 @@ class PeriodicEmbedding(nn.Module):
 
 
 class WideDeepPeriodicResNet(nn.Module):
-    """Kiến trúc Wide & Deep TabResNet với kết nối tuyến tính skip, Entity Embedding và Periodic Embedding."""
+    """Kiáº¿n trÃºc Wide & Deep TabResNet vá»›i káº¿t ná»‘i tuyáº¿n tÃ­nh skip, Entity Embedding vÃ  Periodic Embedding."""
 
     def __init__(self, emb_dims, n_num: int, n_rest: int, hidden_dim: int = 192, dropout: float = 0.45):
         super().__init__()
@@ -110,8 +110,8 @@ def predict_batched(model, x_cat_np, x_cont_np, n_num: int, batch_size: int = 16
 
 
 def main():
-    print(f"=== [START] Huấn luyện {EXP_ID} Deep Learning (Wide&Deep Periodic TabResNet - Member {MEMBER}) ===")
-    print(f"Thiết bị tính toán: {device}")
+    print(f"=== [START] Huáº¥n luyá»‡n {EXP_ID} Deep Learning (Wide&Deep Periodic TabResNet - Member {MEMBER}) ===")
+    print(f"Thiáº¿t bá»‹ tÃ­nh toÃ¡n: {device}")
     t0 = time.time()
 
     bundle = prepare_base_and_keys(DATA_DIR)
@@ -216,8 +216,8 @@ def main():
     mean_auc = float(np.mean(fold_aucs))
     std_auc = float(np.std(fold_aucs))
     print("=" * 60)
-    print(f"HOÀN THÀNH {EXP_ID} (Deep Learning) | Tổng thời gian: {(time.time() - t0) / 60.0:.2f} phút")
-    print(f"AUC từng fold: {[round(x, 5) for x in fold_aucs]}")
+    print(f"HOÃ€N THÃ€NH {EXP_ID} (Deep Learning) | Tá»•ng thá»i gian: {(time.time() - t0) / 60.0:.2f} phÃºt")
+    print(f"AUC tá»«ng fold: {[round(x, 5) for x in fold_aucs]}")
     print(f"Mean Fold AUC: {mean_auc:.5f} +/- {std_auc:.5f}")
     print(f">> OVERALL OOF AUC: {overall_auc:.5f} <<")
     print("=" * 60)
@@ -228,8 +228,9 @@ def main():
     sub_df = pd.read_csv(DATA_DIR / "sample_submission.csv")
     sub_df["is_fraud"] = test_preds
     sub_df.to_csv(SUB_DIR / f"{EXP_ID}.csv", index=False)
-    print(f"Đã lưu OOF, Test và Submission: {SUB_DIR / f'{EXP_ID}.csv'}")
+    print(f"ÄÃ£ lÆ°u OOF, Test vÃ  Submission: {SUB_DIR / f'{EXP_ID}.csv'}")
 
 
 if __name__ == "__main__":
     main()
+

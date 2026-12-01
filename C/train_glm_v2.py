@@ -105,11 +105,39 @@ def main():
         del fe, X_tr, X_va, X_te, X_tr_s, X_va_s, X_te_s
         gc.collect()
 
+    
     overall_auc = roc_auc_score(y_all, oof_preds)
     mean_auc = float(np.mean(fold_aucs))
     std_auc = float(np.std(fold_aucs))
+
+    # Lưu OOF và test predictions
+    np.save(OUTPUT_DIR / f"{EXP_ID}_oof.npy", oof_preds)
+    np.save(OUTPUT_DIR / f"{EXP_ID}_test.npy", test_preds)
+
+    # Lưu logits phục vụ các thí nghiệm tiếp theo
+    cache = {
+        "oof_logits": oof_logits,
+        "test_logits_folds": test_logits_folds,
+    }
+    cache.update(tr_logits_folds)
+    np.savez_compressed(OUTPUT_DIR / "glm_logits_cache.npz", **cache)
+
+    # Tạo submission
+    sample = pd.read_csv(DATA_DIR / "sample_submission.csv")
+    assert len(sample) == n_test, "Test prediction không khớp sample_submission!"
+
+    sample["is_fraud"] = test_preds
+    sample.to_csv(SUB_DIR / f"{EXP_ID}.csv", index=False)
+
     print("=" * 60)
-    print(f"HOÀN THÀNH {EXP_ID} | Tổng thời gian: {(time.time() - t0) / 60.0:.2f} phút")
+    print(f"GLM OOF AUC: {overall_auc:.6f}")
+    print(f"Mean Fold AUC: {mean_auc:.6f}")
+    print(f"Std Fold AUC: {std_auc:.6f}")
+    print(f"Saved OOF: {OUTPUT_DIR / f'{EXP_ID}_oof.npy'}")
+    print(f"Saved Test: {OUTPUT_DIR / f'{EXP_ID}_test.npy'}")
+    print(f"Saved Cache: {OUTPUT_DIR / 'glm_logits_cache.npz'}")
+    print(f"Saved Submission: {SUB_DIR / f'{EXP_ID}.csv'}")
+
     print(f"AUC từng fold: {[round(x, 5) for x in fold_aucs]}")
     print(f"Mean Fold AUC: {mean_auc:.5f} +/- {std_auc:.5f}")
     print(f">> OVERALL OOF AUC: {overall_auc:.5f} <<")

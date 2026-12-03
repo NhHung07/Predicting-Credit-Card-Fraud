@@ -1,0 +1,41 @@
+\chapter{GIỚI THIỆU ĐỀ TÀI}
+
+\section{Bối cảnh bài toán}
+
+Cùng với sự phát triển của thanh toán điện tử, thẻ tín dụng ngày càng được sử dụng phổ biến trong mua sắm và giao dịch trực tuyến. Tuy nhiên, sự gia tăng các giao dịch cũng làm phát sinh nguy cơ gian lận, đặt ra yêu cầu phát hiện kịp thời những giao dịch bất thường.
+
+Phát hiện gian lận thẻ tín dụng là bài toán phân tích dữ liệu và học máy nhằm phân biệt giao dịch hợp lệ với giao dịch gian lận dựa trên thông tin giao dịch. Bài toán có thách thức lớn do số giao dịch gian lận thường chiếm tỷ lệ rất nhỏ so với giao dịch hợp lệ. Vì vậy, nhóm lựa chọn đề tài này để nghiên cứu và thực nghiệm trong học phần Học máy.
+
+\section{Mục tiêu đề tài}
+
+Mục tiêu của đề tài là nghiên cứu, xây dựng và đánh giá các mô hình học máy cho bài toán dự đoán gian lận thẻ tín dụng. Nhóm tập trung vào các nội dung:
+
+\begin{itemize}
+    \item Tìm hiểu bài toán phân loại nhị phân và đặc điểm dữ liệu giao dịch.
+    \item Khảo sát, tiền xử lý và phân tích bộ dữ liệu Kaggle Predicting Credit Card Fraud.
+    \item Triển khai và đánh giá nhiều mô hình học máy.
+    \item So sánh kết quả và nghiên cứu kết hợp dự đoán từ nhiều mô hình.
+    \item Phân tích ưu điểm, hạn chế và tổng hợp kết quả thực nghiệm.
+\end{itemize}
+
+\section{Mô tả bài toán}
+
+Đề tài sử dụng bộ dữ liệu của cuộc thi Kaggle \textit{Predicting Credit Card Fraud}. Đây là bài toán học có giám sát với biến mục tiêu \texttt{is\_fraud}: giá trị 0 biểu thị giao dịch hợp lệ và giá trị 1 biểu thị giao dịch gian lận.
+
+Bài toán thuộc dạng phân loại nhị phân. Mô hình cần dự đoán xác suất một giao dịch thuộc nhóm gian lận trên tập kiểm tra.
+
+Kết quả được đánh giá bằng ROC-AUC (Area Under the Receiver Operating Characteristic Curve), chỉ số đo khả năng phân biệt hai nhóm giao dịch trên nhiều ngưỡng dự đoán. Do đó, nhóm hướng tới việc tạo ra xác suất dự đoán có khả năng xếp hạng giao dịch gian lận cao hơn giao dịch hợp lệ.
+
+\section{Phạm vi thực hiện}
+
+Trong phạm vi học phần, nhóm tập trung vào quy trình xử lý dữ liệu, xây dựng mô hình, thực nghiệm và đánh giá trên bộ dữ liệu cuộc thi. Các công việc chính gồm:
+
+\begin{itemize}
+    \item Phân tích tập huấn luyện, tập kiểm tra và đặc điểm của biến mục tiêu.
+    \item Thiết lập quy trình thực nghiệm và kiểm định chéo.
+    \item Triển khai các mô hình theo phần việc của từng thành viên.
+    \item So sánh mô hình và thử nghiệm phương pháp kết hợp mô hình.
+    \item Đánh giá bằng ROC-AUC và đối chiếu kết quả trên Kaggle.
+\end{itemize}
+
+

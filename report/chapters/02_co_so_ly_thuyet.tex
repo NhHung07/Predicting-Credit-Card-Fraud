@@ -1,0 +1,848 @@
+% =========================================================
+% CHƯƠNG 2: CƠ SỞ LÝ THUYẾT
+% =========================================================
+
+\chapter{CƠ SỞ LÝ THUYẾT}
+
+\section{Tổng quan về học máy}
+
+\subsection{Khái niệm học máy}
+
+Học máy (Machine Learning) là một lĩnh vực thuộc trí tuệ nhân tạo,
+tập trung vào việc xây dựng các thuật toán cho phép máy tính học
+các quy luật và mối quan hệ từ dữ liệu, từ đó đưa ra dự đoán hoặc
+quyết định mà không cần lập trình tường minh toàn bộ các quy tắc.
+
+Thay vì xây dựng các điều kiện cố định để xác định một giao dịch
+có gian lận hay không, mô hình học máy sử dụng dữ liệu giao dịch
+đã được gán nhãn để tìm ra những đặc điểm có liên quan đến hành vi
+gian lận.
+
+Một hệ thống học máy cơ bản thường bao gồm các thành phần:
+
+\begin{itemize}
+    \item Dữ liệu đầu vào: Các mẫu dữ liệu được sử dụng để huấn luyện
+    và đánh giá mô hình.
+    \item Đặc trưng (Features): Các thuộc tính mô tả đối tượng cần
+    dự đoán.
+    \item Nhãn (Label): Kết quả thực tế mà mô hình cần học cách dự đoán.
+    \item Mô hình (Model): Hàm toán học được xây dựng để tìm mối quan
+    hệ giữa đặc trưng đầu vào và nhãn.
+    \item Hàm mất mát (Loss Function): Đo lường mức độ sai lệch giữa
+    dự đoán của mô hình và kết quả thực tế.
+\end{itemize}
+
+\subsection{Học có giám sát}
+
+Học có giám sát (Supervised Learning) là phương pháp học máy sử dụng
+tập dữ liệu đã có nhãn. Mỗi mẫu dữ liệu bao gồm một tập hợp đặc trưng
+đầu vào và kết quả tương ứng.
+
+Tập dữ liệu huấn luyện có thể được biểu diễn dưới dạng:
+
+\[
+D = \{(x_i,y_i)\}_{i=1}^{N}
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $N$ là tổng số mẫu dữ liệu.
+    \item $x_i$ là vector đặc trưng của mẫu thứ $i$.
+    \item $y_i$ là nhãn thực tế tương ứng với mẫu thứ $i$.
+\end{itemize}
+
+Mục tiêu của quá trình huấn luyện là tìm được hàm dự đoán $f$
+sao cho kết quả dự đoán gần với nhãn thực tế:
+
+\[
+\hat{y}_i = f(x_i)
+\]
+
+Trong đề tài này, nhóm sử dụng phương pháp học có giám sát vì
+tập dữ liệu huấn luyện đã cung cấp nhãn \texttt{is\_fraud} cho
+từng giao dịch.
+
+\subsection{Quy trình xây dựng mô hình học máy}
+
+Quy trình xây dựng một mô hình học máy thường bao gồm các bước:
+
+\begin{enumerate}
+    \item Thu thập và khảo sát dữ liệu.
+    \item Tiền xử lý dữ liệu và xây dựng đặc trưng.
+    \item Chia dữ liệu thành các tập huấn luyện và đánh giá.
+    \item Lựa chọn thuật toán học máy.
+    \item Huấn luyện và tối ưu mô hình.
+    \item Đánh giá và so sánh kết quả.
+    \item Kết hợp các mô hình nếu cần thiết.
+\end{enumerate}
+
+Các bước trên là cơ sở để nhóm xây dựng quy trình thực nghiệm
+cho bài toán dự đoán gian lận thẻ tín dụng.
+
+% ---------------------------------------------------------
+\section{Bài toán phân loại nhị phân}
+
+\subsection{Khái niệm}
+
+Phân loại nhị phân (Binary Classification) là bài toán học máy
+trong đó mỗi đối tượng được phân vào một trong hai lớp khác nhau.
+
+Trong đề tài này, biến mục tiêu \texttt{is\_fraud} được xác định
+như sau:
+
+\begin{itemize}
+    \item Giá trị 0: Giao dịch hợp lệ.
+    \item Giá trị 1: Giao dịch gian lận.
+\end{itemize}
+
+Gọi tập dữ liệu huấn luyện là:
+
+\[
+D = \{(x_i,y_i)\}_{i=1}^{N}
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $x_i$ là vector đặc trưng của giao dịch thứ $i$.
+    \item $y_i \in \{0,1\}$ là nhãn tương ứng.
+    \item $N$ là số lượng mẫu dữ liệu.
+\end{itemize}
+
+Mục tiêu của mô hình là học một hàm dự đoán xác suất:
+
+\[
+f: X \rightarrow [0,1]
+\]
+
+Xác suất một giao dịch thuộc lớp gian lận được biểu diễn bởi:
+
+\[
+\hat{p}_i = P(y_i=1 \mid x_i)
+\]
+
+Trong đó $\hat{p}_i$ là xác suất dự đoán giao dịch thứ $i$
+thuộc lớp gian lận.
+
+\subsection{Hàm Sigmoid}
+
+Hàm Sigmoid thường được sử dụng trong các mô hình phân loại nhị phân
+để chuyển đổi giá trị đầu ra thành xác suất nằm trong khoảng $(0,1)$.
+
+Công thức:
+
+\[
+\sigma(z)=\frac{1}{1+e^{-z}}
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $z$ là giá trị đầu vào của hàm.
+    \item $e$ là cơ số của logarit tự nhiên.
+    \item $\sigma(z)$ là giá trị xác suất sau khi chuyển đổi.
+\end{itemize}
+
+Ví dụ, nếu đầu ra của mô hình sau khi áp dụng Sigmoid là $0.92$,
+mô hình dự đoán giao dịch có xác suất gian lận là 92\%.
+
+\subsection{Hàm mất mát Binary Cross-Entropy}
+
+Binary Cross-Entropy (BCE) là hàm mất mát phổ biến trong bài toán
+phân loại nhị phân. Hàm này đo lường sự khác biệt giữa nhãn thực tế
+và xác suất dự đoán của mô hình.
+
+Công thức cho một mẫu dữ liệu:
+
+\[
+L(y,\hat{p}) =
+-\left[
+y\log(\hat{p})+
+(1-y)\log(1-\hat{p})
+\right]
+\]
+
+Với toàn bộ tập dữ liệu gồm $N$ mẫu, hàm mất mát trung bình được
+xác định bởi:
+
+\[
+J = -\frac{1}{N}\sum_{i=1}^{N}
+\left[
+y_i\log(\hat{p}_i)
++(1-y_i)\log(1-\hat{p}_i)
+\right]
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $y_i$ là nhãn thực tế.
+    \item $\hat{p}_i$ là xác suất dự đoán.
+    \item $N$ là tổng số mẫu.
+\end{itemize}
+
+Giá trị hàm mất mát càng nhỏ cho thấy xác suất dự đoán càng phù hợp
+với nhãn thực tế theo tiêu chí Binary Cross-Entropy.
+
+Lưu ý, không phải tất cả các thuật toán trong đề tài đều tối ưu
+trực tiếp hàm mất mát BCE. Các mô hình có thể sử dụng những hàm
+mục tiêu khác nhau tùy theo thuật toán và cấu hình huấn luyện.
+
+% ---------------------------------------------------------
+\section{Vấn đề mất cân bằng dữ liệu}
+
+\subsection{Khái niệm}
+
+Mất cân bằng dữ liệu (Class Imbalance) xảy ra khi số lượng mẫu
+thuộc các lớp trong tập dữ liệu chênh lệch đáng kể.
+
+Đây là vấn đề thường gặp trong các bài toán phát hiện gian lận,
+phát hiện bất thường và chẩn đoán bệnh. Trong những trường hợp này,
+lớp cần quan tâm thường chiếm tỷ lệ nhỏ hơn nhiều so với lớp còn lại.
+
+Đối với bài toán phát hiện gian lận thẻ tín dụng, số lượng giao dịch
+hợp lệ thường lớn hơn số lượng giao dịch gian lận. Vì vậy, mô hình
+có thể thiên về dự đoán lớp chiếm đa số nếu không được đánh giá
+và xử lý phù hợp.
+
+\subsection{Tỷ lệ mất cân bằng lớp}
+
+Tỷ lệ giữa số lượng mẫu thuộc lớp đa số và lớp thiểu số có thể
+được xác định bằng công thức:
+
+\[
+R = \frac{N_{\text{majority}}}
+         {N_{\text{minority}}}
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $N_{\text{majority}}$ là số lượng mẫu thuộc lớp đa số.
+    \item $N_{\text{minority}}$ là số lượng mẫu thuộc lớp thiểu số.
+\end{itemize}
+
+Đối với tập dữ liệu của đề tài:
+
+\[
+R = \frac{688271}{11689} \approx 58.88
+\]
+
+Như vậy, số lượng giao dịch hợp lệ lớn hơn số lượng giao dịch
+gian lận khoảng 59 lần.
+
+\subsection{Ảnh hưởng của mất cân bằng dữ liệu}
+
+Mất cân bằng dữ liệu có thể gây ra một số vấn đề:
+
+\begin{itemize}
+    \item Mô hình có xu hướng ưu tiên dự đoán lớp chiếm đa số.
+    \item Khả năng nhận diện lớp gian lận có thể bị hạn chế.
+    \item Độ chính xác tổng thể có thể không phản ánh đúng hiệu quả
+    phát hiện gian lận.
+    \item Việc lựa chọn chỉ số đánh giá cần chú trọng khả năng phân
+    biệt giữa hai lớp.
+\end{itemize}
+
+Ví dụ, một mô hình luôn dự đoán tất cả giao dịch là hợp lệ vẫn có
+thể đạt độ chính xác cao trên tập dữ liệu mất cân bằng, nhưng
+không có khả năng phát hiện giao dịch gian lận.
+
+\subsection{Các hướng xử lý mất cân bằng dữ liệu}
+
+Một số phương pháp thường được sử dụng để xử lý mất cân bằng lớp
+bao gồm:
+
+\begin{itemize}
+    \item \textbf{Oversampling:} Tăng số lượng mẫu của lớp thiểu số
+    bằng cách lấy mẫu lại hoặc tạo thêm mẫu tổng hợp.
+    \item \textbf{Undersampling:} Giảm số lượng mẫu của lớp đa số
+    để cân bằng tỷ lệ giữa các lớp.
+    \item \textbf{Class Weight:} Điều chỉnh trọng số của từng lớp
+    trong quá trình huấn luyện để tăng mức độ quan tâm đến lớp
+    thiểu số.
+    \item \textbf{Sử dụng chỉ số đánh giá phù hợp:} Ưu tiên những
+    chỉ số phản ánh khả năng phân biệt giữa các lớp, chẳng hạn
+    ROC-AUC.
+\end{itemize}
+
+Các phương pháp trên là những hướng tiếp cận phổ biến. Việc lựa
+chọn phương pháp cụ thể cần dựa trên thực nghiệm và cấu hình của
+từng mô hình.
+
+% ---------------------------------------------------------
+\section{Giới thiệu và phân tích bộ dữ liệu}
+
+\subsection{Tổng quan bộ dữ liệu}
+
+Bộ dữ liệu được sử dụng trong đề tài được cung cấp từ cuộc thi
+Kaggle Predicting Credit Card Fraud. Dữ liệu phục vụ bài toán
+dự đoán giao dịch gian lận thẻ tín dụng dưới dạng phân loại nhị phân.
+
+Tập dữ liệu huấn luyện chứa 699.960 mẫu với 26 cột, bao gồm
+25 thuộc tính đầu vào và một biến mục tiêu \texttt{is\_fraud}.
+Tập dữ liệu kiểm tra chứa 299.984 mẫu với 25 thuộc tính đầu vào.
+
+Các thuộc tính đầu vào có thể được phân thành ba nhóm chính:
+
+\begin{itemize}
+    \item \textbf{Thuộc tính dạng số:} Bao gồm các thông tin như
+    \texttt{amount\_usd}, \texttt{hours\_since\_last\_txn},
+    \texttt{txn\_count\_last\_24h}, \texttt{distance\_from\_home\_km},
+    \texttt{card\_age\_months}, \texttt{customer\_age},
+    \texttt{account\_balance\_usd}, \texttt{cvv\_retry\_count},
+    \texttt{velocity\_score}, \texttt{time\_of\_day\_hour},
+    \texttt{day\_of\_week}, \texttt{merchant\_risk\_score},
+    \texttt{prior\_disputes} và \texttt{id}.
+    
+    \item \textbf{Thuộc tính dạng phân loại:} Bao gồm
+    \texttt{merchant\_category}, \texttt{card\_type},
+    \texttt{auth\_method}, \texttt{channel} và
+    \texttt{device\_type}.
+    
+    \item \textbf{Thuộc tính Boolean:} Bao gồm
+    \texttt{is\_foreign\_transaction}, \texttt{is\_new\_merchant},
+    \texttt{used\_vpn}, \texttt{ip\_country\_mismatch},
+    \texttt{billing\_shipping\_mismatch} và
+    \texttt{is\_ai\_generated\_scam\_attempt}.
+\end{itemize}
+
+Sự đa dạng về kiểu dữ liệu là yếu tố cần được xem xét trong quá
+trình tiền xử lý và lựa chọn mô hình học máy.
+
+\subsection{Phân bố biến mục tiêu}
+
+Biến mục tiêu \texttt{is\_fraud} gồm hai lớp:
+
+\begin{itemize}
+    \item Giá trị 0: Giao dịch hợp lệ.
+    \item Giá trị 1: Giao dịch gian lận.
+\end{itemize}
+
+Kết quả thống kê trên tập huấn luyện cho thấy:
+
+\begin{table}[H]
+    \centering
+    \caption{Phân bố các lớp trong tập dữ liệu huấn luyện}
+    \begin{tabular}{|l|r|r|}
+        \hline
+        \textbf{Nhãn} & \textbf{Số lượng} & \textbf{Tỷ lệ (\%)} \\
+        \hline
+        Giao dịch hợp lệ (0) & 688271 & 98.33 \\
+        \hline
+        Giao dịch gian lận (1) & 11689 & 1.67 \\
+        \hline
+        \textbf{Tổng cộng} & \textbf{699960} & \textbf{100.00} \\
+        \hline
+    \end{tabular}
+    \label{tab:class-distribution}
+\end{table}
+
+Từ kết quả thống kê có thể nhận thấy dữ liệu có sự mất cân bằng
+đáng kể giữa hai lớp. Số lượng giao dịch hợp lệ lớn hơn số lượng
+giao dịch gian lận khoảng 59 lần.
+
+Đặc điểm này tạo ra thách thức trong quá trình huấn luyện mô hình.
+Nếu mô hình thiên về dự đoán lớp chiếm đa số, khả năng phát hiện
+các giao dịch gian lận có thể bị hạn chế.
+
+Do đó, nhóm cần quan tâm đến phương pháp đánh giá mô hình và
+khả năng phân biệt giữa hai lớp, thay vì chỉ xem xét tỷ lệ
+dự đoán đúng tổng thể.
+
+\subsection{Kiểm tra dữ liệu thiếu}
+
+Kết quả kiểm tra tập dữ liệu huấn luyện cho thấy không có giá trị
+thiếu ở các cột dữ liệu.
+
+Điều này giúp giảm bớt một bước xử lý dữ liệu liên quan đến việc
+thay thế hoặc loại bỏ các giá trị bị khuyết. Tuy nhiên, dữ liệu
+vẫn cần được kiểm tra và xử lý phù hợp với từng mô hình, đặc biệt
+đối với các thuộc tính dạng phân loại và Boolean.
+
+\subsection{Nhận xét về dữ liệu}
+
+Qua quá trình khảo sát, nhóm nhận thấy bộ dữ liệu có một số
+đặc điểm đáng chú ý:
+
+\begin{itemize}
+    \item Dữ liệu chứa nhiều kiểu thuộc tính khác nhau, đòi hỏi
+    phương pháp xử lý phù hợp.
+    \item Tỷ lệ giao dịch gian lận thấp, thể hiện rõ vấn đề
+    mất cân bằng lớp.
+    \item Không phát hiện giá trị thiếu trong tập huấn luyện.
+    \item Việc lựa chọn mô hình và phương pháp đánh giá cần chú
+    trọng khả năng nhận diện lớp gian lận.
+\end{itemize}
+
+Những đặc điểm trên là cơ sở để nhóm lựa chọn các phương pháp
+tiền xử lý, xây dựng mô hình và đánh giá kết quả trong các
+chương tiếp theo.
+
+% ---------------------------------------------------------
+\section{Các mô hình học máy sử dụng}
+
+Trong đề tài, nhóm khảo sát và xây dựng nhiều mô hình học máy
+thuộc các nhóm thuật toán khác nhau. Các mô hình này được lựa chọn
+nhằm khai thác những đặc điểm khác nhau của dữ liệu và tạo cơ sở
+cho việc kết hợp dự đoán.
+
+\subsection{Logistic Regression}
+
+Logistic Regression là thuật toán phân loại có giám sát thường
+được sử dụng trong các bài toán phân loại nhị phân. Mô hình xây
+dựng một tổ hợp tuyến tính từ các đặc trưng đầu vào, sau đó sử
+dụng hàm Sigmoid để chuyển kết quả thành xác suất.
+
+Công thức:
+
+\[
+z = w^T x + b
+\]
+
+\[
+P(y=1\mid x)=\sigma(w^T x+b)
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $x$ là vector đặc trưng đầu vào.
+    \item $w$ là vector trọng số.
+    \item $b$ là hệ số chệch (bias).
+    \item $\sigma$ là hàm Sigmoid.
+\end{itemize}
+
+Ưu điểm của Logistic Regression là cấu trúc tương đối đơn giản,
+dễ diễn giải và có thể cung cấp xác suất dự đoán. Tuy nhiên,
+mô hình có thể gặp hạn chế khi mối quan hệ giữa các đặc trưng
+và biến mục tiêu có tính phi tuyến phức tạp.
+
+Trong đề tài, Logistic Regression và các biến thể GLM được xem
+xét như một hướng tiếp cận tuyến tính để bổ sung sự đa dạng
+cho hệ thống mô hình.
+
+\subsection{Decision Tree và Gradient Boosting}
+
+Decision Tree là thuật toán học máy xây dựng mô hình dự đoán
+dưới dạng cấu trúc cây. Mỗi nút trong cây biểu diễn một điều kiện
+kiểm tra đặc trưng, mỗi nhánh biểu diễn kết quả của điều kiện
+và các nút lá đưa ra dự đoán.
+
+Đối với bài toán phân loại, một tiêu chí thường được sử dụng
+để đánh giá mức độ hỗn tạp của một nút là Gini Impurity:
+
+\[
+Gini = 1-\sum_{k=1}^{K}p_k^2
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $K$ là số lớp.
+    \item $p_k$ là tỷ lệ mẫu thuộc lớp thứ $k$ tại nút đang xét.
+\end{itemize}
+
+Gradient Boosting là phương pháp kết hợp nhiều mô hình học yếu,
+thường là các cây quyết định, theo hướng tuần tự. Mỗi mô hình
+mới được xây dựng nhằm cải thiện những sai lệch còn tồn tại
+trong tổ hợp mô hình trước đó.
+
+Một mô hình Gradient Boosting có thể được biểu diễn tổng quát:
+
+\[
+F_M(x)=F_0(x)+\sum_{m=1}^{M}\eta h_m(x)
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $F_0(x)$ là mô hình khởi tạo.
+    \item $h_m(x)$ là mô hình học yếu thứ $m$.
+    \item $\eta$ là hệ số học (learning rate).
+    \item $M$ là số lượng mô hình học yếu.
+\end{itemize}
+
+\subsection{LightGBM}
+
+LightGBM là thư viện Gradient Boosting dựa trên cây quyết định,
+được thiết kế để xử lý dữ liệu có cấu trúc với hiệu suất tính
+toán cao.
+
+LightGBM sử dụng phương pháp phát triển cây theo hướng leaf-wise.
+Thay vì mở rộng đồng thời tất cả các nút ở cùng một mức,
+thuật toán ưu tiên mở rộng nút lá có khả năng làm giảm hàm mất
+mát nhiều nhất.
+
+Cách phát triển này có thể giúp mô hình đạt hiệu quả tốt,
+đặc biệt trên những tập dữ liệu có nhiều mẫu. Tuy nhiên,
+nếu không giới hạn độ sâu và số lượng nút lá phù hợp,
+mô hình có thể bị quá khớp.
+
+\subsection{XGBoost}
+
+XGBoost là một thuật toán Gradient Boosting sử dụng cây quyết định,
+được thiết kế nhằm cải thiện hiệu quả huấn luyện và khả năng
+tổng quát hóa.
+
+Hàm mục tiêu tổng quát của XGBoost bao gồm thành phần mất mát
+và thành phần điều chuẩn:
+
+\[
+\mathcal{L} =
+\sum_{i=1}^{N} l(y_i,\hat{y}_i)
++
+\sum_{k=1}^{K}\Omega(f_k)
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $l(y_i,\hat{y}_i)$ là hàm mất mát giữa nhãn thực tế
+    và dự đoán.
+    \item $f_k$ là cây quyết định thứ $k$.
+    \item $\Omega(f_k)$ là thành phần điều chuẩn của cây.
+    \item $K$ là số lượng cây trong mô hình.
+\end{itemize}
+
+Thành phần điều chuẩn giúp kiểm soát độ phức tạp của mô hình,
+qua đó hạn chế hiện tượng quá khớp.
+
+\subsection{CatBoost}
+
+CatBoost là thuật toán Gradient Boosting trên cây quyết định,
+được phát triển để xử lý hiệu quả dữ liệu dạng bảng, đặc biệt
+là dữ liệu có các thuộc tính phân loại.
+
+CatBoost sử dụng các kỹ thuật mã hóa đặc trưng phân loại và
+cơ chế huấn luyện đặc biệt nhằm hạn chế hiện tượng rò rỉ thông
+tin mục tiêu trong quá trình xây dựng đặc trưng.
+
+Một đặc điểm đáng chú ý của CatBoost là Ordered Boosting.
+Phương pháp này sử dụng thứ tự xử lý dữ liệu nhằm giảm sai lệch
+do việc sử dụng thông tin mục tiêu không phù hợp trong quá trình
+huấn luyện.
+
+CatBoost phù hợp với bài toán của đề tài do dữ liệu chứa nhiều
+thuộc tính phân loại như \texttt{merchant\_category},
+\texttt{card\_type}, \texttt{auth\_method}, \texttt{channel}
+và \texttt{device\_type}.
+
+\subsection{Multilayer Perceptron (MLP)}
+
+Multilayer Perceptron là một kiến trúc mạng nơ-ron nhân tạo
+truyền thẳng, gồm lớp đầu vào, một hoặc nhiều lớp ẩn và lớp
+đầu ra.
+
+Mỗi lớp thực hiện phép biến đổi tuyến tính kết hợp với một
+hàm kích hoạt phi tuyến.
+
+Đầu ra của một lớp có thể được biểu diễn:
+
+\[
+h^{(l)} =
+\phi(W^{(l)}h^{(l-1)}+b^{(l)})
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $h^{(l)}$ là đầu ra của lớp thứ $l$.
+    \item $W^{(l)}$ là ma trận trọng số.
+    \item $b^{(l)}$ là vector bias.
+    \item $\phi$ là hàm kích hoạt.
+\end{itemize}
+
+Một số hàm kích hoạt thường gặp là ReLU:
+
+\[
+ReLU(x)=\max(0,x)
+\]
+
+Đối với bài toán phân loại nhị phân, lớp đầu ra có thể sử dụng
+hàm Sigmoid để tạo xác suất dự đoán.
+
+MLP có khả năng học các mối quan hệ phi tuyến giữa các đặc trưng.
+Tuy nhiên, hiệu quả của mô hình phụ thuộc vào kiến trúc mạng,
+cách chuẩn hóa dữ liệu và các tham số huấn luyện.
+
+\subsection{TabResNet}
+
+TabResNet là hướng tiếp cận sử dụng kiến trúc mạng nơ-ron có
+kết nối dư (Residual Connection) cho dữ liệu dạng bảng.
+
+Kết nối dư cho phép đầu ra của một khối mạng được cộng với
+đầu vào của chính khối đó:
+
+\[
+y = F(x)+x
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $x$ là đầu vào của khối mạng.
+    \item $F(x)$ là kết quả biến đổi của các lớp bên trong khối.
+    \item $y$ là đầu ra sau khi kết hợp kết nối dư.
+\end{itemize}
+
+Cơ chế này giúp thông tin có thể truyền qua nhiều lớp mạng,
+hỗ trợ quá trình huấn luyện các kiến trúc sâu và hạn chế một
+số vấn đề liên quan đến suy giảm gradient.
+
+Đối với dữ liệu dạng bảng, các kiến trúc mạng có kết nối dư
+có thể được sử dụng để học những mối quan hệ phức tạp giữa
+các đặc trưng đầu vào.
+
+\subsection{Ensemble Learning và Stacking}
+
+Ensemble Learning là phương pháp kết hợp dự đoán từ nhiều mô hình
+để tạo ra một mô hình tổng hợp. Ý tưởng chính là tận dụng sự khác
+biệt trong cách học và khả năng dự đoán của từng mô hình thành phần.
+
+Một phương pháp đơn giản là trung bình có trọng số:
+
+\[
+P_{\text{ensemble}}(x)
+=
+\sum_{m=1}^{M}w_mP_m(x)
+\]
+
+Với điều kiện:
+
+\[
+\sum_{m=1}^{M}w_m=1
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $P_m(x)$ là xác suất dự đoán của mô hình thứ $m$.
+    \item $w_m$ là trọng số tương ứng.
+    \item $M$ là tổng số mô hình được kết hợp.
+\end{itemize}
+
+Stacking là một phương pháp Ensemble Learning sử dụng mô hình
+tầng hai (Meta-model) để học cách kết hợp dự đoán từ các mô hình
+tầng một (Base Models).
+
+Quy trình Stacking cơ bản gồm:
+
+\begin{enumerate}
+    \item Huấn luyện các mô hình tầng một trên dữ liệu huấn luyện.
+    \item Tạo dự đoán ngoài mẫu (Out-of-Fold Prediction) cho từng
+    mẫu dữ liệu.
+    \item Kết hợp các dự đoán này thành dữ liệu đầu vào cho
+    mô hình tầng hai.
+    \item Huấn luyện Meta-model trên dữ liệu dự đoán ngoài mẫu.
+    \item Sử dụng dự đoán từ các mô hình tầng một trên tập kiểm tra
+    để tạo đầu vào cho Meta-model.
+    \item Meta-model đưa ra xác suất dự đoán cuối cùng.
+\end{enumerate}
+
+Việc sử dụng dự đoán ngoài mẫu giúp hạn chế hiện tượng rò rỉ dữ liệu
+giữa quá trình huấn luyện mô hình tầng một và tầng hai.
+
+Trong đề tài, Ensemble và Stacking được sử dụng để khai thác
+sự bổ sung giữa các mô hình thuộc những nhóm thuật toán khác nhau.
+
+% ---------------------------------------------------------
+\section{Phương pháp đánh giá mô hình}
+
+\subsection{Accuracy}
+
+Accuracy là tỷ lệ số lượng dự đoán đúng trên tổng số mẫu dữ liệu.
+
+Công thức:
+
+\[
+Accuracy =
+\frac{TP+TN}{TP+TN+FP+FN}
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $TP$: Số giao dịch gian lận được dự đoán đúng là gian lận.
+    \item $TN$: Số giao dịch hợp lệ được dự đoán đúng là hợp lệ.
+    \item $FP$: Số giao dịch hợp lệ bị dự đoán nhầm là gian lận.
+    \item $FN$: Số giao dịch gian lận bị dự đoán nhầm là hợp lệ.
+\end{itemize}
+
+Đối với dữ liệu mất cân bằng, Accuracy có thể gây hiểu nhầm
+vì mô hình vẫn có thể đạt giá trị cao khi dự đoán tốt lớp đa số
+nhưng bỏ sót nhiều mẫu thuộc lớp thiểu số.
+
+\subsection{Precision}
+
+Precision đo lường tỷ lệ giao dịch được dự đoán là gian lận
+mà thực tế đúng là gian lận.
+
+\[
+Precision = \frac{TP}{TP+FP}
+\]
+
+Precision cao cho thấy trong số các giao dịch bị cảnh báo gian lận,
+tỷ lệ cảnh báo chính xác tương đối cao.
+
+\subsection{Recall}
+
+Recall đo lường tỷ lệ giao dịch gian lận thực tế được mô hình
+phát hiện chính xác.
+
+\[
+Recall = \frac{TP}{TP+FN}
+\]
+
+Recall cao cho thấy mô hình có khả năng phát hiện được nhiều
+giao dịch gian lận hơn.
+
+\subsection{F1-score}
+
+F1-score là trung bình điều hòa giữa Precision và Recall:
+
+\[
+F1 = 2 \times
+\frac{Precision \times Recall}
+{Precision+Recall}
+\]
+
+Chỉ số này kết hợp hai khía cạnh: độ chính xác của các cảnh báo
+và khả năng phát hiện các mẫu thuộc lớp gian lận.
+
+\subsection{ROC Curve}
+
+ROC (Receiver Operating Characteristic) là đường cong biểu diễn
+mối quan hệ giữa tỷ lệ dương tính thật (True Positive Rate)
+và tỷ lệ dương tính giả (False Positive Rate) tại các ngưỡng
+phân loại khác nhau.
+
+Hai đại lượng được xác định như sau:
+
+\[
+TPR = \frac{TP}{TP+FN}
+\]
+
+\[
+FPR = \frac{FP}{FP+TN}
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item TPR tương đương với Recall.
+    \item FPR thể hiện tỷ lệ mẫu âm tính bị dự đoán nhầm thành
+    mẫu dương tính.
+\end{itemize}
+
+Đường cong ROC giúp đánh giá khả năng phân biệt hai lớp của
+mô hình khi thay đổi ngưỡng phân loại.
+
+\subsection{ROC-AUC}
+
+AUC (Area Under the ROC Curve) là diện tích nằm dưới đường cong ROC.
+
+Giá trị ROC-AUC thường nằm trong khoảng từ 0 đến 1.
+Giá trị càng lớn cho thấy mô hình càng có khả năng phân biệt
+giữa hai lớp.
+
+Có thể diễn giải ROC-AUC thông qua xác suất xếp hạng:
+
+\[
+AUC =
+P\left(s(x^+)>s(x^-)\right)
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $x^+$ là một mẫu thuộc lớp gian lận.
+    \item $x^-$ là một mẫu thuộc lớp hợp lệ.
+    \item $s(x)$ là điểm dự đoán của mô hình.
+\end{itemize}
+
+Công thức trên thể hiện xác suất mô hình xếp điểm dự đoán của
+một giao dịch gian lận cao hơn điểm dự đoán của một giao dịch
+hợp lệ được chọn ngẫu nhiên.
+
+Trong cuộc thi Kaggle Predicting Credit Card Fraud, ROC-AUC
+là chỉ số đánh giá chính. Vì vậy, nhóm tập trung tối ưu khả năng
+xếp hạng xác suất giữa hai lớp thay vì chỉ tối ưu độ chính xác
+phân loại tại một ngưỡng cố định.
+
+% ---------------------------------------------------------
+\section{Cross-validation và dự đoán ngoài mẫu}
+
+\subsection{K-Fold Cross-validation}
+
+K-Fold Cross-validation là phương pháp đánh giá mô hình bằng
+cách chia tập dữ liệu thành $K$ phần (fold) có kích thước
+xấp xỉ nhau.
+
+Quá trình thực hiện gồm:
+
+\begin{enumerate}
+    \item Chia dữ liệu thành $K$ phần.
+    \item Lần lượt sử dụng một phần làm tập đánh giá.
+    \item Sử dụng $K-1$ phần còn lại để huấn luyện.
+    \item Lặp lại quá trình cho đến khi mỗi phần đều được sử dụng
+    làm tập đánh giá một lần.
+    \item Tổng hợp kết quả đánh giá từ các lần huấn luyện.
+\end{enumerate}
+
+Giá trị đánh giá trung bình được tính theo công thức:
+
+\[
+Score_{\text{mean}} =
+\frac{1}{K}\sum_{k=1}^{K}Score_k
+\]
+
+Trong đó $Score_k$ là kết quả đánh giá tại fold thứ $k$.
+
+\subsection{Stratified K-Fold}
+
+Stratified K-Fold là biến thể của K-Fold, trong đó tỷ lệ phân bố
+các lớp được duy trì gần tương đương giữa các fold.
+
+Phương pháp này đặc biệt phù hợp với các tập dữ liệu mất cân bằng,
+bởi vì mỗi fold vẫn có tỷ lệ mẫu gian lận và mẫu hợp lệ tương đối
+gần với tỷ lệ trong toàn bộ tập dữ liệu.
+
+Trong đề tài, nhóm sử dụng 5 fold được phân tầng để phục vụ
+quá trình huấn luyện và đánh giá mô hình.
+
+\subsection{Out-of-Fold Prediction}
+
+Out-of-Fold Prediction (OOF) là các dự đoán được tạo ra từ những
+mô hình không sử dụng chính mẫu dữ liệu tương ứng trong quá trình
+huấn luyện.
+
+Với phương pháp 5-Fold, mỗi mẫu dữ liệu sẽ được dự đoán bởi mô hình
+được huấn luyện trên bốn fold còn lại.
+
+Sau khi hoàn thành quá trình đánh giá, các dự đoán OOF được ghép
+lại để tạo thành vector dự đoán cho toàn bộ tập huấn luyện.
+
+OOF có vai trò quan trọng trong Stacking vì cung cấp dữ liệu đầu vào
+cho Meta-model mà hạn chế việc sử dụng dự đoán trên chính dữ liệu
+đã được mô hình học trực tiếp.
+
+\subsection{Vai trò của Cross-validation trong đề tài}
+
+Việc sử dụng Stratified K-Fold giúp nhóm:
+
+\begin{itemize}
+    \item Đánh giá mô hình trên nhiều phần dữ liệu khác nhau.
+    \item Duy trì tỷ lệ lớp tương đối ổn định giữa các fold.
+    \item Giảm sự phụ thuộc của kết quả vào một lần chia dữ liệu.
+    \item Tạo dự đoán OOF phục vụ quá trình kết hợp mô hình.
+    \item Hỗ trợ so sánh các mô hình theo cùng một quy trình đánh giá.
+\end{itemize}
+
+Đây là cơ sở để nhóm thực hiện đánh giá và xây dựng hệ thống
+Ensemble/Stacking trong các giai đoạn thực nghiệm tiếp theo.
+
+% =========================================================
+% KẾT THÚC CHƯƠNG 2
+% =========================================================

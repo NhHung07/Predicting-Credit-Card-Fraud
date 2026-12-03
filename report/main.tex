@@ -1,0 +1,139 @@
+
+\documentclass[12pt,a4paper]{report}
+
+% ===== TIẾNG VIỆT VÀ FONT =====
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\setdefaultlanguage{vietnamese}
+\setmainfont{Times New Roman}
+
+% ===== ĐỊNH DẠNG TRANG =====
+\usepackage[
+    a4paper,
+    left=3cm,
+    right=2cm,
+    top=2cm,
+    bottom=2cm
+]{geometry}
+
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+% ================= TRANG GIỚI THIỆU =================
+\begin{titlepage}
+    \centering
+    \singlespacing
+
+    \vspace*{0.2cm}
+
+    {\Large ĐẠI HỌC QUỐC GIA HÀ NỘI\par}
+
+    \vspace{0.2cm}
+
+    {\Large\bfseries TRƯỜNG ĐẠI HỌC CÔNG NGHỆ\par}
+
+    \vspace{0.4cm}
+
+    \includegraphics[width=3.8cm]{logo-uet.jpg}
+
+    \vspace{0.5cm}
+
+    {\Large\bfseries BÁO CÁO CUỐI KỲ\par}
+
+    \vspace{0.2cm}
+
+    {\large HỌC PHẦN: HỌC MÁY (INT3405E)\par}
+
+    \vspace{0.5cm}
+
+    {\LARGE\bfseries
+    XÂY DỰNG VÀ ĐÁNH GIÁ CÁC MÔ HÌNH
+    HỌC MÁY TRONG DỰ ĐOÁN GIAN LẬN
+    THẺ TÍN DỤNG\par}
+
+    \vspace{0.3cm}
+
+    \vspace{0.5cm}
+
+    % ===== THÔNG TIN HỌC PHẦN =====
+    \begin{tabular}{c}
+        \textbf{Khoa:} Khoa học máy tính \\[0.12cm]
+        \textbf{Học phần:} Học máy (INT3405E) \\[0.12cm]
+        \textbf{Mã lớp học phần:} 2627I\_INT3405E\_4 \\[0.12cm]
+        \textbf{Giảng viên hướng dẫn:} Lê Đức Trọng
+    \end{tabular}
+
+    \vspace{0.5cm}
+
+    % ===== DANH SÁCH THÀNH VIÊN =====
+    {\large\bfseries DANH SÁCH THÀNH VIÊN\par}
+
+    \vspace{0.2cm}
+
+    \begin{tabular}{|c|c|l|}
+        \hline
+        \textbf{STT} &
+        \textbf{Mã sinh viên} &
+        \textbf{Họ và tên} \\
+        \hline
+        1 & 24021507 & Trần Nhật Hưng \\
+        \hline
+        2 & 24021563 & Cao Anh Minh \\
+        \hline
+        3 & 24021579 & Phạm Hồng Nam \\
+        \hline
+    \end{tabular}
+
+    \vspace{0.5cm}
+
+    % ===== KẾT QUẢ KAGGLE =====
+    {\large\bfseries KẾT QUẢ TRÊN KAGGLE LEADERBOARD\par}
+
+    \vspace{0.2cm}
+
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Thông tin} & \textbf{Kết quả} \\
+        \hline
+        Tên đội & No Mercy \\
+        \hline
+        Thứ hạng & 781 \\
+        \hline
+        Private Score & 0.94847 \\
+        \hline
+    \end{tabular}
+
+    \vfill
+
+    {\large Hà Nội, năm 2026\par}
+
+\end{titlepage}
+
+% ================= MUC LUC =================
+\clearpage
+\begingroup
+\pagestyle{empty}
+\tableofcontents
+\endgroup
+\clearpage
+
+% ================= NOI DUNG BAO CAO =================
+\pagenumbering{arabic}
+
+\input{chapters/01_gioi_thieu}
+\input{chapters/02_co_so_ly_thuyet}
+
+
+\end{document}

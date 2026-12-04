@@ -4,30 +4,29 @@
 % ===== TIẾNG VIỆT VÀ FONT =====
 \usepackage{fontspec}
 \usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\setmainfont{Times New Roman}
+
+% ===== CÁC PACKAGE =====
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{amsmath}
-\setdefaultlanguage{vietnamese}
-\setmainfont{Times New Roman}
+\usepackage{setspace}
+\usepackage{hyperref}
 
 % ===== ĐỊNH DẠNG TRANG =====
 \usepackage[
     a4paper,
-    left=3cm,
+    left=2cm,
     right=2cm,
-    top=2cm,
-    bottom=2cm
+    top=1.5cm,
+    bottom=1.5cm
 ]{geometry}
 
-\usepackage{setspace}
-\usepackage{graphicx}
-\usepackage{float}
-\usepackage{booktabs}
-\usepackage{array}
-
 \graphicspath{{figures/}}
+
 
 \begin{document}
 
@@ -67,13 +66,15 @@
 
     \vspace{0.5cm}
 
-    % ===== THÔNG TIN HỌC PHẦN =====
-    \begin{tabular}{c}
+% ===== THÔNG TIN HỌC PHẦN =====
+\begin{center}
+    \begin{tabular}{@{}l@{}}
         \textbf{Khoa:} Khoa học máy tính \\[0.12cm]
         \textbf{Học phần:} Học máy (INT3405E) \\[0.12cm]
         \textbf{Mã lớp học phần:} 2627I\_INT3405E\_4 \\[0.12cm]
         \textbf{Giảng viên hướng dẫn:} Lê Đức Trọng
     \end{tabular}
+\end{center}
 
     \vspace{0.5cm}
 
@@ -134,6 +135,72 @@
 
 \input{chapters/01_gioi_thieu}
 \input{chapters/02_co_so_ly_thuyet}
+\input{chapters/03_phuong_phap_thuc_hien}
+
+% ================= TÀI LIỆU THAM KHẢO =================
+\clearpage
+\renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}
+
+\begin{thebibliography}{99}
+
+\bibitem{Kaggle2026}
+Y. Yan, W. Reade và E. Park,
+``Predicting Credit Card Fraud,''
+Kaggle Playground Series, Season 6, Episode 11, 2026.
+Available: \url{https://www.kaggle.com/competitions/playground-series-s6e11}.
+
+\bibitem{Ke2017}
+G. Ke, Q. Meng, T. Finley, T. Wang, W. Chen, W. Ma, Q. Ye và T. Liu,
+``LightGBM: A Highly Efficient Gradient Boosting Decision Tree,''
+Advances in Neural Information Processing Systems (NeurIPS), 2017.
+
+\bibitem{Chen2016}
+T. Chen và C. Guestrin,
+``XGBoost: A Scalable Tree Boosting System,''
+Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 2016, tr. 785--794.
+DOI: \url{https://doi.org/10.1145/2939672.2939785}.
+
+\bibitem{Prokhorenkova2018}
+L. Prokhorenkova, G. Gusev, A. Vorobev, A. V. Dorogush và A. Gulin,
+``CatBoost: Unbiased Boosting with Categorical Features,''
+Advances in Neural Information Processing Systems (NeurIPS), 2018.
+
+\bibitem{Goodfellow2016}
+I. Goodfellow, Y. Bengio và A. Courville,
+\textit{Deep Learning},
+MIT Press, 2016.
+Available: \url{https://www.deeplearningbook.org/}.
+
+\bibitem{Gorishniy2021}
+Y. Gorishniy, I. Rubachev, V. Khrulkov và A. Babenko,
+``Revisiting Deep Learning Models for Tabular Data,''
+Advances in Neural Information Processing Systems (NeurIPS), 2021.
+
+\bibitem{HeGarcia2009}
+H. He và E. A. Garcia,
+``Learning from Imbalanced Data,''
+IEEE Transactions on Knowledge and Data Engineering,
+tập 21, số 9, tr. 1263--1284, 2009.
+DOI: \url{https://doi.org/10.1109/TKDE.2008.239}.
+
+\bibitem{HanleyMcNeil1982}
+J. A. Hanley và B. J. McNeil,
+``The Meaning and Use of the Area Under a Receiver Operating Characteristic (ROC) Curve,''
+Radiology, tập 143, số 1, tr. 29--36, 1982.
+DOI: \url{https://doi.org/10.1148/radiology.143.1.7063747}.
+
+\bibitem{Wolpert1992}
+D. H. Wolpert,
+``Stacked Generalization,''
+Neural Networks, tập 5, số 2, tr. 241--259, 1992.
+DOI: \url{https://doi.org/10.1016/S0893-6080(05)80023-1}.
+
+\bibitem{ScikitLearn}
+Scikit-learn Developers,
+``StratifiedKFold Documentation,''
+Available: \url{https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html}.
+
+\end{thebibliography}
 
 
 \end{document}

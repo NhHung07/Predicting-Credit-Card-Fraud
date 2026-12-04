@@ -1,46 +1,56 @@
 \xpg@aux {}{vietnamese}
-\contentsline {chapter}{\numberline {1}GIỚI THIỆU ĐỀ TÀI}{1}{}%
-\contentsline {section}{\numberline {1.1}Bối cảnh bài toán}{1}{}%
-\contentsline {section}{\numberline {1.2}Mục tiêu đề tài}{1}{}%
-\contentsline {section}{\numberline {1.3}Mô tả bài toán}{1}{}%
-\contentsline {section}{\numberline {1.4}Phạm vi thực hiện}{2}{}%
-\contentsline {chapter}{\numberline {2}CƠ SỞ LÝ THUYẾT}{3}{}%
-\contentsline {section}{\numberline {2.1}Tổng quan về học máy}{3}{}%
-\contentsline {subsection}{\numberline {2.1.1}Khái niệm học máy}{3}{}%
-\contentsline {subsection}{\numberline {2.1.2}Học có giám sát}{3}{}%
-\contentsline {subsection}{\numberline {2.1.3}Quy trình xây dựng mô hình học máy}{4}{}%
-\contentsline {section}{\numberline {2.2}Bài toán phân loại nhị phân}{4}{}%
-\contentsline {subsection}{\numberline {2.2.1}Khái niệm}{4}{}%
-\contentsline {subsection}{\numberline {2.2.2}Hàm Sigmoid}{5}{}%
-\contentsline {subsection}{\numberline {2.2.3}Hàm mất mát Binary Cross-Entropy}{5}{}%
-\contentsline {section}{\numberline {2.3}Vấn đề mất cân bằng dữ liệu}{6}{}%
-\contentsline {subsection}{\numberline {2.3.1}Khái niệm}{6}{}%
-\contentsline {subsection}{\numberline {2.3.2}Tỷ lệ mất cân bằng lớp}{6}{}%
-\contentsline {subsection}{\numberline {2.3.3}Ảnh hưởng của mất cân bằng dữ liệu}{6}{}%
-\contentsline {subsection}{\numberline {2.3.4}Các hướng xử lý mất cân bằng dữ liệu}{7}{}%
-\contentsline {section}{\numberline {2.4}Giới thiệu và phân tích bộ dữ liệu}{7}{}%
-\contentsline {subsection}{\numberline {2.4.1}Tổng quan bộ dữ liệu}{7}{}%
-\contentsline {subsection}{\numberline {2.4.2}Phân bố biến mục tiêu}{7}{}%
-\contentsline {subsection}{\numberline {2.4.3}Kiểm tra dữ liệu thiếu}{8}{}%
-\contentsline {subsection}{\numberline {2.4.4}Nhận xét về dữ liệu}{8}{}%
-\contentsline {section}{\numberline {2.5}Các mô hình học máy sử dụng}{8}{}%
-\contentsline {subsection}{\numberline {2.5.1}Logistic Regression}{8}{}%
-\contentsline {subsection}{\numberline {2.5.2}Decision Tree và Gradient Boosting}{9}{}%
-\contentsline {subsection}{\numberline {2.5.3}LightGBM}{10}{}%
-\contentsline {subsection}{\numberline {2.5.4}XGBoost}{10}{}%
-\contentsline {subsection}{\numberline {2.5.5}CatBoost}{10}{}%
-\contentsline {subsection}{\numberline {2.5.6}Multilayer Perceptron (MLP)}{10}{}%
-\contentsline {subsection}{\numberline {2.5.7}TabResNet}{11}{}%
-\contentsline {subsection}{\numberline {2.5.8}Ensemble Learning và Stacking}{11}{}%
-\contentsline {section}{\numberline {2.6}Phương pháp đánh giá mô hình}{12}{}%
-\contentsline {subsection}{\numberline {2.6.1}Accuracy}{12}{}%
-\contentsline {subsection}{\numberline {2.6.2}Precision}{13}{}%
-\contentsline {subsection}{\numberline {2.6.3}Recall}{13}{}%
-\contentsline {subsection}{\numberline {2.6.4}F1-score}{13}{}%
-\contentsline {subsection}{\numberline {2.6.5}ROC Curve}{13}{}%
-\contentsline {subsection}{\numberline {2.6.6}ROC-AUC}{14}{}%
-\contentsline {section}{\numberline {2.7}Cross-validation và dự đoán ngoài mẫu}{14}{}%
-\contentsline {subsection}{\numberline {2.7.1}K-Fold Cross-validation}{14}{}%
-\contentsline {subsection}{\numberline {2.7.2}Stratified K-Fold}{14}{}%
-\contentsline {subsection}{\numberline {2.7.3}Out-of-Fold Prediction}{15}{}%
-\contentsline {subsection}{\numberline {2.7.4}Vai trò của Cross-validation trong đề tài}{15}{}%
+\contentsline {chapter}{\numberline {1}GIỚI THIỆU ĐỀ TÀI}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Bối cảnh bài toán}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Mục tiêu đề tài}{1}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Mô tả bài toán}{1}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Phạm vi thực hiện}{2}{section.1.4}%
+\contentsline {chapter}{\numberline {2}CƠ SỞ LÝ THUYẾT}{3}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Tổng quan về học máy}{3}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Khái niệm học máy}{3}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Học có giám sát}{3}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}Quy trình xây dựng mô hình học máy}{4}{subsection.2.1.3}%
+\contentsline {section}{\numberline {2.2}Bài toán phân loại nhị phân}{4}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Khái niệm}{4}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Hàm Sigmoid}{5}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Hàm mất mát Binary Cross-Entropy}{5}{subsection.2.2.3}%
+\contentsline {section}{\numberline {2.3}Vấn đề mất cân bằng dữ liệu}{5}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Khái niệm}{5}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Tỷ lệ mất cân bằng lớp}{6}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Ảnh hưởng của mất cân bằng dữ liệu}{6}{subsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.3.4}Các hướng xử lý mất cân bằng dữ liệu}{6}{subsection.2.3.4}%
+\contentsline {section}{\numberline {2.4}Giới thiệu và phân tích bộ dữ liệu}{7}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Tổng quan bộ dữ liệu}{7}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Phân bố biến mục tiêu}{7}{subsection.2.4.2}%
+\contentsline {subsection}{\numberline {2.4.3}Kiểm tra dữ liệu thiếu}{7}{subsection.2.4.3}%
+\contentsline {subsection}{\numberline {2.4.4}Nhận xét về dữ liệu}{8}{subsection.2.4.4}%
+\contentsline {section}{\numberline {2.5}Các mô hình học máy sử dụng}{8}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Logistic Regression}{8}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Decision Tree và Gradient Boosting}{9}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}LightGBM}{9}{subsection.2.5.3}%
+\contentsline {subsection}{\numberline {2.5.4}XGBoost}{9}{subsection.2.5.4}%
+\contentsline {subsection}{\numberline {2.5.5}CatBoost}{10}{subsection.2.5.5}%
+\contentsline {subsection}{\numberline {2.5.6}Multilayer Perceptron (MLP)}{10}{subsection.2.5.6}%
+\contentsline {subsection}{\numberline {2.5.7}TabResNet}{11}{subsection.2.5.7}%
+\contentsline {subsection}{\numberline {2.5.8}Ensemble Learning và Stacking}{11}{subsection.2.5.8}%
+\contentsline {section}{\numberline {2.6}Phương pháp đánh giá mô hình}{12}{section.2.6}%
+\contentsline {subsection}{\numberline {2.6.1}Accuracy}{12}{subsection.2.6.1}%
+\contentsline {subsection}{\numberline {2.6.2}Precision}{12}{subsection.2.6.2}%
+\contentsline {subsection}{\numberline {2.6.3}Recall}{12}{subsection.2.6.3}%
+\contentsline {subsection}{\numberline {2.6.4}F1-score}{12}{subsection.2.6.4}%
+\contentsline {subsection}{\numberline {2.6.5}ROC Curve}{13}{subsection.2.6.5}%
+\contentsline {subsection}{\numberline {2.6.6}ROC-AUC}{13}{subsection.2.6.6}%
+\contentsline {section}{\numberline {2.7}Cross-validation và dự đoán ngoài mẫu}{13}{section.2.7}%
+\contentsline {subsection}{\numberline {2.7.1}K-Fold Cross-validation}{13}{subsection.2.7.1}%
+\contentsline {subsection}{\numberline {2.7.2}Stratified K-Fold}{14}{subsection.2.7.2}%
+\contentsline {subsection}{\numberline {2.7.3}Out-of-Fold Prediction}{14}{subsection.2.7.3}%
+\contentsline {subsection}{\numberline {2.7.4}Vai trò của Cross-validation trong đề tài}{14}{subsection.2.7.4}%
+\contentsline {chapter}{\numberline {3}PHƯƠNG PHÁP THỰC HIỆN}{15}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Tổng quan quy trình thực hiện}{15}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Chuẩn bị dữ liệu}{15}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Phương pháp chia dữ liệu và kiểm định}{15}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Các mô hình được triển khai}{15}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Nhóm mô hình Gradient Boosting}{16}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Nhóm mô hình tuyến tính}{16}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}Nhóm mô hình học sâu}{16}{subsection.3.4.3}%
+\contentsline {section}{\numberline {3.5}Phương pháp kết hợp mô hình}{16}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Tiêu chí đánh giá}{16}{section.3.6}%

@@ -1,0 +1,64 @@
+
+\chapter{PHƯƠNG PHÁP THỰC HIỆN}
+
+\section{Tổng quan quy trình thực hiện}
+
+Để giải quyết bài toán dự đoán gian lận thẻ tín dụng, nhóm xây dựng quy trình thực nghiệm gồm các bước chính: khảo sát dữ liệu, chuẩn bị dữ liệu, thiết lập phương pháp kiểm định, huấn luyện các mô hình học máy, kết hợp kết quả dự đoán và đánh giá hiệu quả.
+
+Quy trình được tổ chức nhằm đảm bảo các mô hình được đánh giá trên cùng một phương pháp chia dữ liệu, từ đó tạo cơ sở so sánh kết quả giữa các hướng tiếp cận khác nhau.
+
+\section{Chuẩn bị dữ liệu}
+
+Dữ liệu được cung cấp dưới dạng hai tập chính: tập huấn luyện chứa các đặc trưng và nhãn \texttt{is\_fraud}, tập kiểm tra chỉ chứa các đặc trưng cần dự đoán.
+
+Trước khi huấn luyện, nhóm tiến hành kiểm tra cấu trúc dữ liệu, kiểu dữ liệu của các thuộc tính và phân bố của biến mục tiêu. Các thuộc tính được phân thành nhóm số, nhóm phân loại và nhóm Boolean để thuận tiện cho việc lựa chọn phương pháp xử lý phù hợp với từng mô hình.
+
+Do dữ liệu có sự mất cân bằng lớn giữa hai lớp, nhóm sử dụng phương pháp chia tập có bảo toàn tỷ lệ nhãn nhằm hạn chế sự chênh lệch phân bố giữa các tập huấn luyện và đánh giá.
+
+\section{Phương pháp chia dữ liệu và kiểm định}
+
+Nhóm sử dụng phương pháp Stratified K-Fold Cross-Validation với 5 folds. Phương pháp này chia dữ liệu thành 5 phần, đồng thời cố gắng duy trì tỷ lệ giữa hai lớp trong từng phần tương tự với dữ liệu ban đầu.
+
+Ở mỗi lượt thực nghiệm, một phần được sử dụng để đánh giá và bốn phần còn lại được sử dụng để huấn luyện. Quá trình được lặp lại 5 lần để mỗi phần dữ liệu đều lần lượt đóng vai trò tập đánh giá.
+
+Việc sử dụng chung các folds giúp kết quả giữa các mô hình có tính nhất quán và giảm sự phụ thuộc vào một lần chia dữ liệu ngẫu nhiên. Các mô hình được thực nghiệm theo cùng thiết lập kiểm định với \texttt{random\_state = 42}.
+
+\section{Các mô hình được triển khai}
+
+Nhóm triển khai nhiều hướng tiếp cận học máy nhằm khai thác những đặc điểm khác nhau của dữ liệu và so sánh khả năng dự đoán.
+
+\subsection{Nhóm mô hình Gradient Boosting}
+
+Các mô hình thuộc nhóm Gradient Boosting được sử dụng để khai thác dữ liệu dạng bảng. Nhóm triển khai các hướng tiếp cận gồm LightGBM, XGBoost và CatBoost.
+
+Các mô hình này xây dựng tập hợp nhiều cây quyết định theo cơ chế tăng cường tuần tự. Mỗi cây mới được bổ sung nhằm cải thiện kết quả dự đoán của tổ hợp cây trước đó.
+
+Việc sử dụng nhiều thư viện Gradient Boosting giúp nhóm khảo sát các cách tiếp cận khác nhau đối với dữ liệu có cả thuộc tính số và thuộc tính phân loại.
+
+\subsection{Nhóm mô hình tuyến tính}
+
+Nhóm khảo sát mô hình tuyến tính, trong đó có Logistic Regression và các hướng tiếp cận GLM. Đây là nhóm mô hình có cấu trúc tương đối đơn giản, được sử dụng để tạo ra một hướng dự đoán khác biệt so với các mô hình dựa trên cây quyết định.
+
+Kết quả từ nhóm mô hình này cũng có thể được xem xét trong quá trình kết hợp dự đoán.
+
+\subsection{Nhóm mô hình học sâu}
+
+Bên cạnh các mô hình truyền thống, nhóm nghiên cứu các kiến trúc học sâu dành cho dữ liệu dạng bảng, bao gồm Multi-Layer Perceptron (MLP) và TabResNet.
+
+Các mô hình này sử dụng mạng nơ-ron để học mối quan hệ giữa các đặc trưng đầu vào. Thông qua quá trình huấn luyện, mô hình điều chỉnh các tham số nhằm giảm sai số dự đoán trên dữ liệu huấn luyện.
+
+\section{Phương pháp kết hợp mô hình}
+
+Ngoài việc đánh giá từng mô hình riêng lẻ, nhóm nghiên cứu phương pháp kết hợp dự đoán nhằm tận dụng ưu điểm của nhiều mô hình khác nhau.
+
+Một hướng tiếp cận được sử dụng là Stacking. Trong phương pháp này, dự đoán ngoài mẫu (Out-of-Fold - OOF) từ các mô hình cơ sở được thu thập để tạo thành dữ liệu đầu vào cho mô hình kết hợp.
+
+Việc sử dụng dự đoán OOF giúp mô hình kết hợp học từ các kết quả dự đoán trên những mẫu không được dùng để huấn luyện mô hình cơ sở ở lượt tương ứng. Qua đó, hạn chế nguy cơ rò rỉ dữ liệu trong quá trình xây dựng mô hình kết hợp.
+
+Bên cạnh Stacking, nhóm cũng khảo sát phương pháp Rank Blending, trong đó các dự đoán xác suất được chuyển thành thứ hạng trước khi kết hợp. Cách tiếp cận này giúp khai thác thông tin về thứ tự dự đoán của các mô hình thay vì chỉ kết hợp trực tiếp giá trị xác suất.
+
+\section{Tiêu chí đánh giá}
+
+Các mô hình được đánh giá bằng chỉ số ROC-AUC theo yêu cầu của cuộc thi Kaggle. Đây là tiêu chí chính được sử dụng để so sánh khả năng phân biệt giao dịch gian lận và giao dịch hợp lệ.
+
+Trong quá trình thực nghiệm, nhóm ghi nhận kết quả trên các folds để so sánh tính ổn định giữa các mô hình. Sau khi lựa chọn phương pháp phù hợp, mô hình tạo dự đoán xác suất trên tập kiểm tra để phục vụ việc tạo tệp nộp kết quả lên Kaggle.

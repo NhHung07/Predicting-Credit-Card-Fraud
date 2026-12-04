@@ -15,6 +15,41 @@
 \usepackage{amsmath}
 \usepackage{setspace}
 \usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+% ===== ĐỊNH DẠNG TIÊU ĐỀ CHƯƠNG =====
+\titleclass{\chapter}{straight}
+
+\titleformat{\chapter}[hang]
+    {\normalfont\huge\bfseries}
+    {\thechapter}
+    {1em}
+    {}
+
+\titlespacing*{\chapter}
+    {0pt}
+    {0pt}
+    {5pt}
+
+% ===== ĐỊNH DẠNG TIÊU ĐỀ MỤC =====
+\titlespacing*{\section}
+    {0pt}
+    {4pt}
+    {2pt}
+
+\titlespacing*{\subsection}
+    {0pt}
+    {3pt}
+    {1pt}
+
+% ===== KHOẢNG CÁCH DANH SÁCH =====
+\setlist[itemize]{
+    topsep=3pt,
+    itemsep=2pt,
+    parsep=0pt,
+    partopsep=0pt
+}
 
 % ===== ĐỊNH DẠNG TRANG =====
 \usepackage[

@@ -26,7 +26,7 @@
 \usepackage{pgfplots}
 \usepackage{multirow}
 \usepackage{array}
-\usepackage{url}
+\usepackage[hyphens]{url}
 \pgfplotsset{compat=1.17}
 
 \usepackage{tikz}
@@ -107,6 +107,9 @@
 \setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
 \setlength{\parskip}{0pt}
 
+\usepackage[unicode,colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!60!black,bookmarksnumbered=true,pdftitle={Phan tich Qua trinh Tien hoa va Khac phuc Han che Mo hinh trong Du doan Gian lan The Tin dung},pdfauthor={Tran Nhat Hung, Cao Anh Minh, Pham Hong Nam}]{hyperref}
+\pdfstringdefDisableCommands{\def\\{ }}
+
 \begin{document}
 \pagenumbering{gobble}
 \fontsize{9}{10}
@@ -135,25 +138,32 @@ Báo cáo này trình bày tổng thể quá trình nghiên cứu, thử nghiệ
 \IEEEpeerreviewmaketitle
 
 \section{Mục mở đầu}
-Phát hiện gian lận giao dịch thẻ tín dụng là bài toán phân loại nhị phân điển hình trên dữ liệu bảng quy mô lớn với mức độ mất cân bằng nghiêm trọng và đòi hỏi xếp hạng xác suất chính xác cao. Trong khuôn khổ cuộc thi Kaggle Playground Series S6E11\footnote{\url{https://www.kaggle.com/competitions/playground-series-s6e11}}, hệ thống cần dự đoán xác suất $p_i \in [0, 1]$ cho nhãn \texttt{is\_fraud} trên tập kiểm thử gồm 299.984 giao dịch dựa trên tập huấn luyện gồm 699.960 giao dịch (24 đặc trưng gốc), sử dụng thước đo đánh giá là diện tích dưới đường cong ROC (ROC-AUC).
+Phát hiện gian lận giao dịch thẻ tín dụng là bài toán phân loại nhị phân điển hình trên dữ liệu bảng quy mô lớn với mức độ mất cân bằng nghiêm trọng và đòi hỏi xếp hạng xác suất chính xác cao. Trong khuôn khổ cuộc thi Kaggle Playground Series S6E11\footnote{Trang cuộc thi Kaggle: \url{https://www.kaggle.com/competitions/playground-series-s6e11}; mã nguồn và nhật ký thực nghiệm của nhóm (\href{https://github.com/NhHung07/Predicting-Credit-Card-Fraud/blob/main/results/results.csv}{\texttt{results.csv}}): \url{https://github.com/NhHung07/Predicting-Credit-Card-Fraud}.}, hệ thống cần dự đoán xác suất $p_i \in [0, 1]$ cho nhãn \texttt{is\_fraud} trên tập kiểm thử gồm 299.984 giao dịch dựa trên tập huấn luyện gồm 699.960 giao dịch (24 đặc trưng gốc), sử dụng thước đo đánh giá là diện tích dưới đường cong ROC (ROC-AUC).
 
 Để đảm bảo so sánh công bằng tuyệt đối và loại bỏ hoàn toàn rủi ro rò rỉ dữ liệu giữa các thành viên (A, B, C), nhóm thống nhất một bộ chia 5-fold phân tầng cố định (\texttt{data/folds.csv}, \texttt{StratifiedKFold}, \texttt{seed=42}) ngay từ giai đoạn đầu, đồng thời cam kết xây dựng toàn bộ giải pháp dựa trên 100\% mô hình Học máy cổ điển và Học sâu thuần túy (Pure ML+DL), không trộn dữ liệu ngoại lai hay mô hình ngôn ngữ lớn (LLM). Điểm nhấn xuyên suốt của dự án là chu trình chẩn đoán thực nghiệm: mỗi bước nâng cấp đều xuất phát từ việc phát hiện một nút thắt cụ thể trên kết quả Out-of-Fold (OOF) hoặc LogLoss, phân tích nguyên nhân gốc rễ, rồi thiết kế giải pháp khắc phục đặc hiệu cho từng họ mô hình.
 
 \section{Khám phá dữ liệu và thiết lập thực nghiệm}
 \subsection{Đặc thù dữ liệu và tín hiệu rủi ro chính}
-Kết quả phân tích khám phá (\texttt{shared/eda.ipynb}) trên 699.960 dòng của \texttt{train.csv} cho thấy dữ liệu sạch hoàn toàn (0 giá trị thiếu, 0 bản ghi trùng lặp) với 13 biến số, 6 cờ Boolean và 5 biến định danh phân loại (\texttt{merchant\_category}, \texttt{card\_type}, \texttt{auth\_method}, \texttt{channel}, \texttt{device\_type}). Tuy nhiên, dữ liệu bộc lộ ba thách thức lớn cho việc mô hình hóa:
+Kết quả phân tích khám phá (\href{https://github.com/NhHung07/Predicting-Credit-Card-Fraud/blob/main/shared/eda.ipynb}{\texttt{shared/eda.ipynb}}) trên 699.960 dòng của \texttt{train.csv} cho thấy dữ liệu sạch hoàn toàn (0 giá trị thiếu, 0 bản ghi trùng lặp) với 13 biến số, 6 cờ Boolean và 5 biến định danh phân loại (\texttt{merchant\_category}, \texttt{card\_type}, \texttt{auth\_method}, \texttt{channel}, \texttt{device\_type}). Tuy nhiên, dữ liệu bộc lộ ba thách thức lớn cho việc mô hình hóa (minh họa đầy đủ ở Hình~\ref{fig:eda_signals} và Hình~\ref{fig:eda_dist_corr}):
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.93\textwidth]{figures/fig1_eda_signals.pdf}
-\caption{Các tín hiệu rủi ro đơn biến nổi bật trên tập huấn luyện (N = 699.960, tỷ lệ gian lận nền 1,67\%): (a) Hệ số tăng rủi ro (Lift) của 6 cờ Boolean; (b) Tỷ lệ gian lận phi tuyến đột biến theo số lần nhập sai CVV; (c) Chênh lệch rủi ro tới 12,9 lần theo phương thức xác thực.}
+\includegraphics[width=0.94\textwidth]{figures/fig1_eda_signals.pdf}
+\caption{Tổng hợp các tín hiệu rủi ro Boolean, phân loại và rời rạc nổi bật trong EDA ($N = 699.960$, nền gian lận 1,67\%): (a) Hệ số tăng rủi ro (Lift) của 6 cờ Boolean; (b) Đột biến phi tuyến theo \texttt{cvv\_retry\_count}; (c) Tỷ lệ theo \texttt{auth\_method}; (d) Phân khúc ngành hàng \texttt{merchant\_category}; (e) Xu hướng tăng mạnh theo \texttt{txn\_count\_last\_24h}; (f) Mức độ phẳng đơn biến theo \texttt{device\_type}.}
 \label{fig:eda_signals}
 \end{figure*}
 
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig1b_eda_dist_corr.pdf}
+\caption{Phân phối mật độ biến định lượng và phân tích tương quan trong EDA: (a)--(b) Dịch chuyển phân phối giữa giao dịch hợp lệ và gian lận trên \texttt{merchant\_risk\_score} và \texttt{velocity\_score}; (c)--(d) Phân phối lệch phải mạnh của \texttt{amount\_usd} ($\text{skew}=7{,}00$) và \texttt{account\_balance\_usd} ($\text{skew}=14{,}44$) trên thang $\log(1+x)$; (e) Top 10 hệ số tương quan Pearson với \texttt{is\_fraud}; (f) Ma trận tương quan giữa các biến định lượng cốt lõi.}
+\label{fig:eda_dist_corr}
+\end{figure*}
+
 \begin{enumerate}
-    \item \textbf{Mất cân bằng lớp cực đoan:} Chỉ có 11.689 giao dịch gian lận (\textbf{1,6700\%}, tỷ lệ xấp xỉ 1:58). Khi xác suất nền nhỏ, các kỹ thuật điều chuẩn xác suất (như Label Smoothing hoặc hội tụ dừng sớm không đồng đều giữa các fold) rất dễ phá vỡ độ hiệu chỉnh (calibration) của mô hình.
-    \item \textbf{Tín hiệu phi tuyến và phân khúc cực mạnh:} Như minh họa ở Hình~\ref{fig:eda_signals}, biến \texttt{cvv\_retry\_count} có tương quan Pearson mạnh nhất với nhãn ($r = 0{,}2123$): tỷ lệ gian lận tăng vọt từ 0,93\% (0 lần thử, $N=642.088$) lên 8,75\% (1 lần, $N=55.942$) và đạt đỉnh 41,73\% ở mức 2 lần ($N=1.905$; mức 3 lần là 36,00\% với $N=25$). Tương tự, các cờ Boolean có hệ số Lift rất cao: \texttt{ip\_country\_mismatch} (11,56x), \texttt{is\_ai\_generated\_scam\_attempt} (9,37x), \texttt{billing\_shipping\_mismatch} (8,54x), \texttt{is\_foreign\_transaction} (8,51x). Theo \texttt{auth\_method}, giao dịch \texttt{No Authentication} có rủi ro 6,44\%, cao gấp 12,9 lần so với \texttt{Biometric} (0,50\%); theo \texttt{merchant\_category}, các nhóm \texttt{Gift Cards} (7,30\%), \texttt{Crypto Exchange} (6,53\%) và \texttt{Gaming} (5,51\%) vượt trội so với \texttt{Online Retail} (1,11\%).
-    \item \textbf{Phân phối lệch phải mạnh và cấu trúc lượng tử hóa chữ số:} Hai biến tiền tệ lệch phải cực mạnh là \texttt{amount\_usd} ($\text{skew}=7{,}00$, trung vị \$27,25, cực đại \$6.872,69) và \texttt{account\_balance\_usd} ($\text{skew}=14{,}44$, trung vị \$1.382,74, cực đại \$99.701,39), cùng \texttt{hours\_since\_last\_txn} ($\text{skew}=1{,}82$). Đáng chú ý, kiểm tra độ phân giải số học cho thấy các biến thực mang cấu trúc rời rạc đặc trưng của dữ liệu tổng hợp: \texttt{amount\_usd} chỉ có 13.387 giá trị $\text{round}(100x)$ duy nhất (trong đó 8,12\% kết thúc bằng 1 chữ số thập phân mang tỷ lệ gian lận 1,79\% so với 1,66\% ở nhóm 2 chữ số), \texttt{velocity\_score} chỉ có 666 giá trị duy nhất (100\% làm tròn 1 chữ số thập phân, 15,96\% số nguyên) và \texttt{merchant\_risk\_score} chỉ có 950 giá trị duy nhất. Trong khi đó, các biến như \texttt{device\_type} (1,61\%--1,73\%), \texttt{channel} (1,55\%--1,74\%) và \texttt{time\_of\_day\_hour} hầu như phẳng khi xét đơn lẻ nhưng lại tạo tín hiệu khi tương tác.
+    \item \textbf{Mất cân bằng lớp cực đoan:} Chỉ có 11.689 giao dịch gian lận (\textbf{1,6700\%}, tỷ lệ xấp xỉ 1:58 so với 688.271 mẫu hợp lệ). Khi xác suất nền nhỏ, các kỹ thuật điều chuẩn xác suất (như Label Smoothing hoặc hội tụ dừng sớm không đồng đều giữa các fold) rất dễ phá vỡ độ hiệu chỉnh (calibration) của mô hình.
+    \item \textbf{Tín hiệu phi tuyến và phân khúc cực mạnh:} Như minh họa ở Hình~\ref{fig:eda_signals}, biến \texttt{cvv\_retry\_count} có tương quan Pearson mạnh nhất với nhãn ($r = 0{,}212$): tỷ lệ gian lận tăng vọt từ 0,93\% (0 lần thử, $N=642.088$) lên 8,75\% (1 lần, $N=55.942$) và đạt đỉnh 41,73\% ở mức 2 lần ($N=1.905$; mức 3 lần là 36,00\% với $N=25$). Tương tự, các cờ Boolean có hệ số Lift rất cao: \texttt{ip\_country\_mismatch} (11,56x), \texttt{is\_ai\_generated\_scam\_attempt} (9,37x), \texttt{billing\_shipping\_mismatch} (8,54x), \texttt{is\_foreign\_transaction} (8,51x). Theo \texttt{auth\_method}, giao dịch \texttt{No Authentication} có rủi ro 6,44\%, cao gấp 12,9 lần so với \texttt{Biometric} (0,50\%); theo \texttt{merchant\_category}, các nhóm \texttt{Gift Cards} (7,30\%), \texttt{Crypto Exchange} (6,53\%) và \texttt{Gaming} (5,51\%) vượt trội so với \texttt{Online Retail} (1,11\%); còn \texttt{txn\_count\_last\_24h} tăng dốc từ 0,23\% (0 lần) lên 12,31\% (10 lần) và 22,22\% (11 lần).
+    \item \textbf{Phân phối lệch phải mạnh, tương quan và cấu trúc lượng tử hóa chữ số:} Như thể hiện trên Hình~\ref{fig:eda_dist_corr}, hai biến tiền tệ lệch phải cực mạnh là \texttt{amount\_usd} ($\text{skew}=7{,}00$, trung vị \$27,25, cực đại \$6.872,69) và \texttt{account\_balance\_usd} ($\text{skew}=14{,}44$, trung vị \$1.382,74, cực đại \$99.701,39), cùng \texttt{hours\_since\_last\_txn} ($\text{skew}=1{,}82$). Mật độ phân phối cho thấy giao dịch gian lận dịch chuyển rõ rệt về phía giá trị cao ở \texttt{merchant\_risk\_score} ($r=0{,}125$) và \texttt{velocity\_score} ($r=0{,}102$); đồng thời ma trận tương quan (Hình~\ref{fig:eda_dist_corr}f) ghi nhận cặp \texttt{velocity\_score} tương quan dương với \texttt{txn\_count\_last\_24h} ($r=0{,}62$) và âm với \texttt{hours\_since\_last\_txn} ($r=-0{,}34$). Kiểm tra độ phân giải số học cho thấy các biến thực mang cấu trúc rời rạc đặc trưng của dữ liệu tổng hợp: \texttt{amount\_usd} chỉ có 13.387 giá trị $\text{round}(100x)$ duy nhất (8,12\% kết thúc bằng 1 chữ số thập phân mang tỷ lệ 1,79\% so với 1,66\% ở nhóm 2 chữ số), \texttt{velocity\_score} chỉ có 666 giá trị duy nhất và \texttt{merchant\_risk\_score} chỉ có 950 giá trị duy nhất. Ngược lại, các biến như \texttt{device\_type} (Hình~\ref{fig:eda_signals}f, dao động hẹp 1,61\%--1,73\%), \texttt{channel} (1,55\%--1,74\%) và \texttt{time\_of\_day\_hour} hầu như phẳng khi xét đơn lẻ nhưng lại tạo tín hiệu khi tương tác.
 \end{enumerate}
 
 \subsection{Quy trình kiểm định và lưu vết}
@@ -193,7 +203,7 @@ Sự nhảy vọt hiệu năng của toàn dự án gắn liền với 3 thế h
 \label{fig:architecture}
 \end{figure*}
 
-\subsection{Nút thắt đặc trưng gốc và bước nhảy \texttt{fe\_v1} (\texttt{shared/fe\_digit\_te.py})}
+\subsection{Nút thắt đặc trưng gốc và bước nhảy \texttt{fe\_v1} (\texorpdfstring{\href{https://github.com/NhHung07/Predicting-Credit-Card-Fraud/blob/main/shared/fe_digit_te.py}{\texttt{shared/fe\_digit\_te.py}}}{shared/fe\_digit\_te.py})}
 Trên 24 đặc trưng gốc, mọi thuật toán GBDT đều chạm trần quanh 0,9465--0,9470 do kỹ thuật phân giỏ histogram (mặc định 255 bin) làm nhòe ranh giới của các mức giá trị chính xác (ví dụ các giao dịch có \texttt{amount\_usd} hoặc \texttt{velocity\_score} lặp lại với rủi ro đặc thù). Để khai thác tín hiệu rời rạc, nhóm xây dựng \texttt{fe\_v1} gồm 182 cột cho GBDT (46 biến số cho tuyến tính/DL):
 \begin{itemize}
     \item \textbf{Phân rã chữ số (Digit Keys) cho 6 biến thực:} Với mỗi biến thực $x$, trích xuất khóa \texttt{exact} ($\text{round}(100x)$), \texttt{cents} ($x_{100} \bmod 100$), \texttt{tenths}, \texttt{hund}, \texttt{int}, \texttt{div10/100/1000}, \texttt{10x}, \texttt{last\_d}, \texttt{last2\_d} và tiền tố \texttt{first1/2/3}, kèm cờ \texttt{is\_1dec}.
@@ -201,7 +211,7 @@ Trên 24 đặc trưng gốc, mọi thuật toán GBDT đều chạm trần quan
     \item \textbf{Target Encoding chống rò rỉ trên không gian Logit:} Các khóa \texttt{exact} có số lượng hạng mục rất lớn (tới 43.317 ở \texttt{account\_balance\_usd}); nếu tính TE trực tiếp trên outer-train sẽ gây học vẹt nhãn huấn luyện tức thì. Do đó, outer-train sử dụng \textbf{inner 5-fold StratifiedKFold} với làm mịn $m$-estimate ($m=15{,}0$), còn validation/test dùng thống kê trên toàn outer-train, sau đó biến đổi qua hàm logit $\text{logit}(\text{clip}(\hat{p}, 10^{-5}, 1 - 10^{-5}))$ tạo 123 cột TE và 8 cột tần suất $\log(1 + \text{count})$.
 \end{itemize}
 
-\subsection{Khắc phục lỗi \texttt{fe\_v1} và tách góc nhìn Multi-View ở \texttt{fe\_v2} (\texttt{shared/fe\_v2.py})}
+\subsection{Khắc phục lỗi \texttt{fe\_v1} và tách góc nhìn Multi-View ở \texttt{fe\_v2} (\texorpdfstring{\href{https://github.com/NhHung07/Predicting-Credit-Card-Fraud/blob/main/shared/fe_v2.py}{\texttt{shared/fe\_v2.py}}}{shared/fe\_v2.py})}
 Thực nghiệm sâu trên \texttt{fe\_v1} bộc lộ ba khiếm khuyết: (1) Thao tác lấy chuỗi \texttt{str[:1..3]} cho \texttt{first1/2/3} làm \emph{mất bậc độ lớn} (ví dụ \$12,50 và \$1.250,00 cùng cho tiền tố \texttt{"12"}); (2) Dùng chung 1 hạt giống inner 5-fold (\texttt{seed=123}) khiến nhiễu inner-fold tương quan chéo giữa 123 cột TE; (3) Khi nạp 19 cột TE cặp vào mạng nơ-ron sâu, mạng học sâu có xu hướng bắt chước ranh giới phân mảnh của GBDT làm giảm độ đa dạng khi Ensemble.
 
 Pipeline \texttt{fe\_v2} khắc phục toàn diện bằng: (i) Thay thế \texttt{first1/2/3} bằng khóa \texttt{sig1/sig2/sig3} bảo toàn bậc độ lớn thông qua $m_{\text{mag}} = \lfloor \log_{10}(\max(x, 10^{-4})) \rfloor$ kết hợp mantissa chuẩn hóa, bổ sung \texttt{div5}, \texttt{div50}, mã hóa chu kỳ giờ \texttt{hour\_sin/cos}, \texttt{vel\_per\_txn}, \texttt{cvv\_x\_mrs}; (ii) Tính 18 đặc trưng tương đối theo nhóm (\texttt{diff}, \texttt{z-score}, \texttt{ratio}) hoàn toàn trong outer-train; (iii) Nâng lên \textbf{inner 10-fold xoay vòng 3 hạt giống} (\texttt{123, 124, 125}) với $m=15$ cho đơn biến/33 cặp và $m=25$ cho 8 bộ ba rủi ro cao; và (iv) Tách hai góc nhìn: \textbf{GBDT/GLM View} (254 cột gồm đầy đủ cặp/bộ ba) và \textbf{Neural View} (\texttt{include\_pairs=False}, 213 cột gồm 69 biến cơ sở, 18 group-relative, 116 TE đơn biến, 10 tần suất).
@@ -269,7 +279,7 @@ Hình~\ref{fig:evolution} tổng hợp quỹ đạo OOF ROC-AUC của cả 5 h�
 \texttt{ens\_c\_v4\_bal} & Balanced (62\% GBDT/32\% DL/6\% GLM) & Meta 25 & 0,95118 & 0,95118 $\pm$ 0,00317 & -- & 0,95123 & 0,94845 & Hedge cân bằng đa dạng \\
 \texttt{ens\_c\_v4} & \textbf{Nested-CV Non-Neg Hybrid BCE} & Meta 25 & \textbf{0,95121} & \textbf{0,95121 $\pm$ 0,00316} & -- & \textbf{0,95131} & \textbf{0,94847} & \textbf{Bài nộp chính \#1 (Best)} \\
 \bottomrule
-\multicolumn{9}{@{}l}{\scriptsize $^\dagger$Đo trên \texttt{data/folds.csv} trong \texttt{A/02\_baseline\_lgbm.ipynb}; Stage 1 ghi nhận 0,94544 $\pm$ 0,00321. Ký hiệu i1/i2: init \texttt{glm\_c\_v1}/\texttt{v2}; 2s: 2 seed.} \\
+\multicolumn{9}{@{}l}{\scriptsize $^\dagger$Đo trên \texttt{data/folds.csv} trong \href{https://github.com/NhHung07/Predicting-Credit-Card-Fraud/blob/main/A/02_baseline_lgbm.ipynb}{\texttt{A/02\_baseline\_lgbm.ipynb}}; Stage 1 ghi nhận 0,94544 $\pm$ 0,00321. Ký hiệu i1/i2: init \texttt{glm\_c\_v1}/\texttt{v2}; 2s: 2 seed.} \\
 \end{tabular}%
 }
 \end{table*}
@@ -283,7 +293,7 @@ Hình~\ref{fig:evolution} tổng hợp quỹ đạo OOF ROC-AUC của cả 5 h�
     \item \texttt{glm\_c\_v2} (\texttt{0,95011}) nâng cấp lên \texttt{fe\_v2} kết hợp \texttt{SplineTransformer(n\_knots=10, degree=3, knots="quantile")} trên 13 biến định lượng cốt lõi và điều chuẩn mạnh hơn (\texttt{C=0,008}). \texttt{glm\_c\_v3} (\texttt{0,95011}, Mean Fold \textbf{0,95023}) tiếp tục gộp cả \texttt{fe\_v1+fe\_v2} với \texttt{C=0,006}.
 \end{itemize}
 
-\subsection{Họ LightGBM (Thành viên A: \texttt{lgbm\_a\_v1} $\rightarrow$ \texttt{lgbm\_a\_v10})}
+\subsection{Họ LightGBM (Thành viên A: \texttt{lgbm\_a\_v1} \texorpdfstring{$\rightarrow$}{->} \texttt{lgbm\_a\_v10})}
 LightGBM trải qua 10 phiên bản phản ánh rõ hai bài học kiến trúc lớn nhất của nhóm về GBDT:
 \begin{enumerate}
     \item \textbf{Khó khăn 1 -- Overfitting lá sâu trên dữ liệu gốc và không gian TE nhiều chiều:} Phiên bản \texttt{lgbm\_a\_v1} (\texttt{num\_leaves=63}, không L1/L2) dừng sớm ở vòng 150--258 và chỉ đạt 0,94494 trên \texttt{data/folds.csv}. Tinh chỉnh sang \texttt{lgbm\_a\_v2} (\texttt{num\_leaves=31}, \texttt{colsample\_bytree=0,7}, \texttt{reg\_alpha=0,1}, \texttt{reg\_lambda=1,0}) nâng điểm lên 0,94647 (+0,00153). Tuy nhiên, khi đưa 123 cột Digit-TE vào, cây sâu lại chia nhánh tham lam theo nhiễu của các cột TE có phương sai cao và phải tự xấp xỉ lại tổng tuyến tính của hàng trăm logit bằng hàm bậc thang.
@@ -292,12 +302,12 @@ LightGBM trải qua 10 phiên bản phản ánh rõ hai bài học kiến trúc 
     \item \textbf{Cải tiến 2 -- Kiến trúc Hybrid \texttt{fe\_v1+fe\_v2} + \texttt{glm\_c\_v1} init và ExtraTrees:} Để thoát bẫy này, nhóm thử \texttt{lgbm\_a\_v6} với \texttt{extra\_trees=True} và \texttt{max\_bin=1023} đạt \textbf{0,95027} (tạo độ đa dạng cao), rồi triển khai \textbf{\texttt{lgbm\_a\_v10}}: gộp trọn vẹn đặc trưng của cả \texttt{fe\_v1} và \texttt{fe\_v2}, nhưng quay lại khởi tạo bằng \texttt{glm\_c\_v1} vốn giữ không gian phần dư thoáng và tối ưu hơn cho cây nông (\texttt{num\_leaves=6}, \texttt{feature\_fraction=0,25}, \texttt{min\_child\_samples=80}, \texttt{lambda\_l2=5,0}, trung bình 2 seed \texttt{[42, 2026]}). Kết quả, \texttt{lgbm\_a\_v10} lập đỉnh mới \textbf{0,95098 OOF AUC} (Mean Fold 0,95101, LogLoss 0,04411, \textbf{Public LB 0,95125}, \textbf{Private LB 0,94820}), trở thành mô hình đơn lẻ mạnh nhất dự án trên cả CV, Public LB lẫn Private LB. Phiên bản standalone tương ứng \texttt{lgbm\_a\_v9} cũng phục hồi lên 0,95013.
 \end{enumerate}
 
-\subsection{Họ XGBoost GPU (Thành viên B: \texttt{xgb\_b\_v1} $\rightarrow$ \texttt{xgb\_b\_v6})}
+\subsection{Họ XGBoost GPU (Thành viên B: \texttt{xgb\_b\_v1} \texorpdfstring{$\rightarrow$}{->} \texttt{xgb\_b\_v6})}
 \textbf{Khó khăn:} Khác với cơ chế chia hạng mục tối ưu gốc của LightGBM, XGBoost yêu cầu mã hóa số nguyên (\texttt{OrdinalEncoder}) cho 5 biến phân loại trước khi chạy phương pháp \texttt{hist} trên GPU. Trên dữ liệu gốc, \texttt{xgb\_b\_v1} (\texttt{max\_depth=4}, \texttt{min\_child\_weight=20}, \texttt{colsample=0,8}) dẫn đầu nhóm GBDT cơ sở với 0,94697 (Public LB 0,94759, Private LB 0,94398). Tuy nhiên khi sang không gian Digit-TE, cây độ sâu 4--6 dễ quá khớp vào các cụm TE có hỗ trợ nhỏ, và tương tự LightGBM, \texttt{xgb\_b\_v4} dùng \texttt{glm\_c\_v2} làm \texttt{base\_margin} trên \texttt{fe\_v2} bị tụt xuống 0,95057 so với 0,95073 của \texttt{xgb\_b\_v2} (vốn dẫn đầu vòng 3 với \textbf{Public LB 0,95110, Private LB 0,94806}).
 
 \textbf{Cải tiến:} Nhóm giữ chặt độ sâu cây \texttt{max\_depth=3} và tăng cường điều chuẩn lá (\texttt{min\_child\_weight=30}, \texttt{reg\_lambda=8,0}, \texttt{reg\_alpha=0,5}, \texttt{max\_bin=511}). Ở thế hệ cuối \textbf{\texttt{xgb\_b\_v6}}, mô hình sử dụng đặc trưng Hybrid \texttt{fe\_v1+fe\_v2}, quay lại dùng \texttt{glm\_c\_v1} làm \texttt{base\_margin}, giảm \texttt{colsample\_bytree=0,25} để chống cộng tuyến đặc trưng và lấy trung bình 2 seed \texttt{[42, 2026]}, đưa OOF AUC tăng vọt lên \textbf{0,95091} (LogLoss 0,04413). Bản standalone \texttt{xgb\_b\_v5} (\texttt{max\_depth=4}, không \texttt{base\_margin}) đạt 0,94986 nhưng có tương quan hạng với \texttt{lgbm\_a\_v10} chỉ là 0,9815, đóng góp tích cực về mặt đa dạng.
 
-\subsection{Họ CatBoost (Thành viên C: \texttt{cat\_c\_v1} $\rightarrow$ \texttt{cat\_c\_v4})}
+\subsection{Họ CatBoost (Thành viên C: \texttt{cat\_c\_v1} \texorpdfstring{$\rightarrow$}{->} \texttt{cat\_c\_v4})}
 \textbf{Khó khăn:} CatBoost sử dụng cây đối xứng (oblivious trees -- toàn bộ các nút ở cùng độ sâu chia theo cùng một cặp biến và ngưỡng). Kiến trúc này kháng nhiễu tự nhiên trên 24 cột gốc (\texttt{cat\_c\_v1}: \texttt{depth=4}, 0,94665, Public LB 0,94736, Private LB 0,94382) và kết hợp tốt với \texttt{glm\_c\_v1} (\texttt{cat\_c\_v2}: \texttt{depth=3}, 0,95062, Public LB 0,95064, Private LB 0,94771). Tuy vậy, khi chuyển sang \texttt{fe\_v2} + \texttt{glm\_c\_v2} (\texttt{cat\_c\_v3}, chạy GPU \texttt{depth=4}), CatBoost chịu mức sụt giảm nặng nề nhất trong các GBDT (\textbf{-0,00034}, xuống còn 0,95028). Nguyên nhân là cây đối xứng phụ thuộc vào các hướng chia toàn cục mạnh và ranh giới lượng tử sắc nét; phần dư quá phẳng của \texttt{glm\_c\_v2} làm mờ tín hiệu chia toàn cục, đồng thời bộ lượng tử hóa mặc định trên CatBoost GPU (128 border) làm mất độ mịn của các khóa chữ số.
 
 \textbf{Cải tiến:} Phiên bản \textbf{\texttt{cat\_c\_v4}} quay về \texttt{baseline} từ \texttt{glm\_c\_v1} trên tập Hybrid \texttt{fe\_v1+fe\_v2}, chủ động nâng \texttt{border\_count=254} trên GPU và siết \texttt{l2\_leaf\_reg=12,0} với 2 seed \texttt{[42, 2026]}, giúp mô hình phục hồi lên \textbf{0,95058} (Mean Fold 0,95062) trong khi duy trì cơ chế chia cây đối xứng khác biệt với LightGBM/XGBoost.
@@ -358,7 +368,7 @@ Context-Aware Residual Meta-GBDT & 0,95120 & -- \\
 \end{figure*}
 
 \subsection{Khó khăn khi hợp nhất 25 mô hình và giải pháp Hybrid BCE-Opt (\texttt{ens\_c\_v4})}
-Ở quy mô 25 mô hình thuộc Giai đoạn 5 (\texttt{C/ensemble\_v4.py}), hai vấn đề tinh vi xuất hiện:
+Ở quy mô 25 mô hình thuộc Giai đoạn 5 (\href{https://github.com/NhHung07/Predicting-Credit-Card-Fraud/blob/main/C/ensemble_v4.py}{\texttt{C/ensemble\_v4.py}}), hai vấn đề tinh vi xuất hiện:
 \begin{enumerate}
     \item \textbf{Bất đối xứng tương quan giữa cụm GBDT phần dư và các họ khác:} Như Hình~\ref{fig:diversity_ens}a, ba mô hình phần dư mạnh nhất (\texttt{lgbm\_a\_v10}, \texttt{xgb\_b\_v6}, \texttt{cat\_c\_v4}) cùng dùng chung khởi tạo \texttt{glm\_c\_v1} nên có tương quan hạng lên tới \textbf{0,9965--0,9993}. Nếu chỉ chọn top mô hình đơn lẻ, ensemble sẽ bị tập trung quá mức vào một trục dự đoán duy nhất.
     \item \textbf{Lỗi méo trọng số của \texttt{Ridge} MSE trên không gian Probit-Rank:} Khi tối ưu trọng số không âm bằng \texttt{Ridge(alpha=200, positive=True)} trên đầu vào $\Phi^{-1}(\text{rank})$ đối chiếu với nhãn nhị phân $\{0, 1\}$, hàm mất mát bình phương (MSE) bị chi phối bởi sai số biên ở vùng đuôi lệch cực đại, gán tới \textbf{43,61\%} trọng số cho riêng \texttt{realmlp\_c\_v1} (tổng DL 61,96\%, GBDT chỉ còn 32,88\%) và làm OOF AUC tụt xuống chỉ còn \textbf{0,95105}.
@@ -368,7 +378,7 @@ Context-Aware Residual Meta-GBDT & 0,95120 & -- \\
 
 Cuối cùng, tuân theo nguyên tắc phòng ngừa quá khớp trọng số meta trên Private Leaderboard, nhóm chốt hai bài nộp chính thức bổ trợ nhau: (1) \textbf{\texttt{ens\_c\_v4.csv}} (OOF \textbf{0,95121}, Public LB \textbf{0,95131}, Private LB \textbf{0,94847}) tối đa hóa sức mạnh hợp nhất đa họ ML+DL; và (2) \textbf{\texttt{lgbm\_a\_v10.csv}} (OOF \textbf{0,95098}, Mean Fold \textbf{0,95101}, Public LB \textbf{0,95125}, Private LB \textbf{0,94820}) -- mô hình đơn lẻ mạnh nhất trên cả CV lẫn hai bảng xếp hạng. Phương án tham chiếu \texttt{ens\_c\_v4\_balanced} (62\% GBDT / 32\% DL / 6\% GLM, OOF 0,95118, Public LB 0,95123, Private LB \textbf{0,94845}) được lưu làm mốc đối chứng đa dạng (đồng thời giữ nguyên phạm vi thuần ML+DL, loại bỏ các thử nghiệm trộn ngoại lai/LLM khỏi giải pháp).
 
-\subsection{Kiểm chứng tổng quát hóa Public $\rightarrow$ Private Leaderboard}
+\subsection{Kiểm chứng tổng quát hóa Public \texorpdfstring{$\rightarrow$}{->} Private Leaderboard}
 Kết quả Private Leaderboard sau khi cuộc thi kết thúc xác nhận ba giá trị kỹ thuật cốt lõi của quy trình kiểm định chéo nội bộ:
 \begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
     \item \textbf{Độ tin cậy dự báo gần như tuyệt đối của CV 5-Fold (\texttt{data/folds.csv}):} Trên 18 mô hình thuần ML+DL được nộp trong hệ thống chung của nhóm (Bảng~\ref{tab:all_models}), tương quan giữa OOF AUC và Private LB đạt \textbf{Pearson $r = 0{,}9946$} và \textbf{Spearman $\rho = 0{,}9602$}, cao hơn cả tương quan giữa Public LB và Private LB ($r = 0{,}9925$, $\rho = 0{,}9571$). Nhờ kiểm soát rò rỉ nghiêm ngặt ở mọi tầng (\texttt{Digit-TE}, \texttt{glm\_logits\_cache}, \texttt{brentq}, Nested-CV), thứ tự xếp hạng trên CV phản ánh trung thực năng lực trên tập dữ liệu ẩn.
@@ -389,9 +399,9 @@ Kết quả Private Leaderboard sau khi cuộc thi kết thúc xác nhận ba gi
 \midrule
 Trần Nhật Hưng & 24021507 & \textbf{Phụ trách chính LightGBM} (\texttt{lgbm\_a\_v1}--\texttt{v10}: Baseline, GLM-Boost, ExtraTrees, Hybrid). Phối hợp khởi tạo repo, thiết lập \texttt{folds.csv}, thực hiện EDA (biến mục tiêu, phân phối lệch), thiết kế khóa chữ số \texttt{fe\_v1}/\texttt{fe\_v2}, thử nghiệm GLM/DL và biên soạn mục Đặc trưng, LightGBM. & 34\% \\
 \addlinespace[3pt]
-Cao Anh Minh &  & \textbf{Phụ trách chính XGBoost GPU} (\texttt{xgb\_b\_v1}--\texttt{v6}: \texttt{hist} GPU, \texttt{base\_margin}, multi-seed Hybrid). Phối hợp thực hiện EDA (biến đếm, tương quan), kiểm định chéo chuẩn chung, thiết kế đặc trưng Group-Relative \& cặp tương tác \texttt{fe\_v1}/\texttt{fe\_v2}, đánh giá GLM/Ensemble và biên soạn mục XGBoost, đối soát kết quả. & 33\% \\
+Cao Anh Minh & 24021563 & \textbf{Phụ trách chính XGBoost GPU} (\texttt{xgb\_b\_v1}--\texttt{v6}: \texttt{hist} GPU, \texttt{base\_margin}, multi-seed Hybrid). Phối hợp thực hiện EDA (biến đếm, tương quan), kiểm định chéo chuẩn chung, thiết kế đặc trưng Group-Relative \& cặp tương tác \texttt{fe\_v1}/\texttt{fe\_v2}, đánh giá GLM/Ensemble và biên soạn mục XGBoost, đối soát kết quả. & 33\% \\
 \addlinespace[3pt]
-Phạm Hồng Nam &  & \textbf{Phụ trách chính CatBoost} (\texttt{cat\_c\_v1}--\texttt{v4}: cây đối xứng GPU, \texttt{border\_count=254}, Hybrid). Phối hợp thực hiện EDA (cờ Boolean, hạng mục), chuẩn hóa OOF, triển khai nhóm Tabular Deep Learning (PyTorch, PyTabKit, hiệu chỉnh \texttt{brentq}), Ensemble (\texttt{ens\_c\_v1}--\texttt{v4}) và biên soạn mục DL, Ensemble, tổng kết. & 33\% \\
+Phạm Hồng Nam & 24021579 & \textbf{Phụ trách chính CatBoost} (\texttt{cat\_c\_v1}--\texttt{v4}: cây đối xứng GPU, \texttt{border\_count=254}, Hybrid). Phối hợp thực hiện EDA (cờ Boolean, hạng mục), chuẩn hóa OOF, triển khai nhóm Tabular Deep Learning (PyTorch, PyTabKit, hiệu chỉnh \texttt{brentq}), Ensemble (\texttt{ens\_c\_v1}--\texttt{v4}) và biên soạn mục DL, Ensemble, tổng kết. & 33\% \\
 \bottomrule
 \end{tabularx}
 \end{table*}

@@ -33,3 +33,17 @@ AGENT.md
 progression.md
 mau_bao_cao.pdf
 
+# ===== LaTeX build artifacts =====
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+

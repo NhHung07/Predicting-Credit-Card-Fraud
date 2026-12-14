@@ -92,7 +92,7 @@
    {\bfseries\itshape \IEEEkeywordsname: }\ignorespaces}
   {\par}
 
-\def\IEEEbibitemsep{0.6pt plus .3pt}
+\def\IEEEbibitemsep{0.2pt plus .2pt}
 \makeatother
 
 \makeatletter
@@ -148,14 +148,14 @@ Kết quả phân tích khám phá (\href{https://github.com/NhHung07/Predicting
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.94\textwidth]{figures/fig1_eda_signals.pdf}
+\includegraphics[width=0.86\textwidth]{figures/fig1_eda_signals.pdf}
 \caption{Tổng hợp các tín hiệu rủi ro Boolean, phân loại và rời rạc nổi bật trong EDA ($N = 699.960$, nền gian lận 1,67\%): (a) Hệ số tăng rủi ro (Lift) của 6 cờ Boolean; (b) Đột biến phi tuyến theo \texttt{cvv\_retry\_count}; (c) Tỷ lệ theo \texttt{auth\_method}; (d) Phân khúc ngành hàng \texttt{merchant\_category}; (e) Xu hướng tăng mạnh theo \texttt{txn\_count\_last\_24h}; (f) Mức độ phẳng đơn biến theo \texttt{device\_type}.}
 \label{fig:eda_signals}
 \end{figure*}
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.94\textwidth]{figures/fig1b_eda_dist_corr.pdf}
+\includegraphics[width=0.86\textwidth]{figures/fig1b_eda_dist_corr.pdf}
 \caption{Phân phối mật độ biến định lượng và phân tích tương quan trong EDA: (a)--(b) Dịch chuyển phân phối giữa giao dịch hợp lệ và gian lận trên \texttt{merchant\_risk\_score} và \texttt{velocity\_score}; (c)--(d) Phân phối lệch phải mạnh của \texttt{amount\_usd} ($\text{skew}=7{,}00$) và \texttt{account\_balance\_usd} ($\text{skew}=14{,}44$) trên thang $\log(1+x)$; (e) Top 10 hệ số tương quan Pearson với \texttt{is\_fraud}; (f) Ma trận tương quan giữa các biến định lượng cốt lõi.}
 \label{fig:eda_dist_corr}
 \end{figure*}
@@ -174,7 +174,7 @@ Sự nhảy vọt hiệu năng của toàn dự án gắn liền với 3 thế h
 
 \begin{figure*}[!t]
 \centering
-\resizebox{0.93\textwidth}{!}{%
+\resizebox{0.88\textwidth}{!}{%
 \begin{tikzpicture}[
     node distance=0.55cm and 0.65cm,
     box/.style={rectangle, draw=black!75, rounded corners=3pt, fill=#1, minimum height=0.85cm, align=center, font=\footnotesize, inner sep=4pt, thick},
@@ -221,7 +221,7 @@ Hình~\ref{fig:evolution} tổng hợp quỹ đạo OOF ROC-AUC của cả 5 h�
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/fig2_model_evolution.pdf}
+\includegraphics[width=0.87\textwidth]{figures/fig2_model_evolution.pdf}
 \caption{Tiến hóa hiệu năng OOF ROC-AUC của 5 họ mô hình và Ensemble: (a) Bước nhảy vọt từ đặc trưng gốc sang không gian Digit-TE; (b) Phóng đại giai đoạn nâng cao minh họa điểm sụt giảm khi dùng \texttt{glm\_c\_v2} làm khởi tạo phần dư và quá trình phục hồi bứt phá nhờ Hybrid \texttt{fe\_v1+fe\_v2}, hiệu chỉnh \texttt{brentq} và loại bỏ Label Smoothing.}
 \label{fig:evolution}
 \end{figure*}
@@ -293,31 +293,22 @@ Hình~\ref{fig:evolution} tổng hợp quỹ đạo OOF ROC-AUC của cả 5 h�
     \item \texttt{glm\_c\_v2} (\texttt{0,95011}) nâng cấp lên \texttt{fe\_v2} kết hợp \texttt{SplineTransformer(n\_knots=10, degree=3, knots="quantile")} trên 13 biến định lượng cốt lõi và điều chuẩn mạnh hơn (\texttt{C=0,008}). \texttt{glm\_c\_v3} (\texttt{0,95011}, Mean Fold \textbf{0,95023}) tiếp tục gộp cả \texttt{fe\_v1+fe\_v2} với \texttt{C=0,006}.
 \end{itemize}
 
-\subsection{Họ LightGBM (Thành viên A: \texttt{lgbm\_a\_v1} \texorpdfstring{$\rightarrow$}{->} \texttt{lgbm\_a\_v10})}
-LightGBM trải qua 10 phiên bản phản ánh rõ hai bài học kiến trúc lớn nhất của nhóm về GBDT:
-\begin{enumerate}
-    \item \textbf{Khó khăn 1 -- Overfitting lá sâu trên dữ liệu gốc và không gian TE nhiều chiều:} Phiên bản \texttt{lgbm\_a\_v1} (\texttt{num\_leaves=63}, không L1/L2) dừng sớm ở vòng 150--258 và chỉ đạt 0,94494 trên \texttt{data/folds.csv}. Tinh chỉnh sang \texttt{lgbm\_a\_v2} (\texttt{num\_leaves=31}, \texttt{colsample\_bytree=0,7}, \texttt{reg\_alpha=0,1}, \texttt{reg\_lambda=1,0}) nâng điểm lên 0,94647 (+0,00153). Tuy nhiên, khi đưa 123 cột Digit-TE vào, cây sâu lại chia nhánh tham lam theo nhiễu của các cột TE có phương sai cao và phải tự xấp xỉ lại tổng tuyến tính của hàng trăm logit bằng hàm bậc thang.
-    \item \textbf{Cải tiến 1 -- Phân tách Cây học phần dư (GLM-Boosted) và Cây độc lập (Standalone):} Ở \texttt{lgbm\_a\_v3}, mô hình nhận logit từ \texttt{glm\_c\_v1} làm \texttt{init\_score} và thu hẹp cây về cực nông (\texttt{num\_leaves=4}, \texttt{lr=0,02}, \texttt{feature\_fraction=0,4}). Nhờ chỉ phải học \emph{phần dư phi tuyến} (interaction residuals) mà GLM bỏ sót, \texttt{lgbm\_a\_v3} nhảy vọt lên \textbf{0,95084} (Public LB 0,95094, Private LB 0,94803). Song song, \texttt{lgbm\_a\_v4} (\texttt{num\_leaves=6}, không dùng \texttt{init\_score}) đạt 0,95022 (Public LB 0,95089, Private LB 0,94759), đóng vai trò đối trọng cấu trúc độc lập cho Ensemble.
-    \item \textbf{Khó khăn 2 -- Bẫy bão hòa phần dư của \texttt{glm\_c\_v2} trên \texttt{fe\_v2}:} Một nghịch lý thực nghiệm xuất hiện ở Giai đoạn 4a: khi nâng cấp đồng bộ sang \texttt{fe\_v2} và dùng \texttt{glm\_c\_v2} làm \texttt{init\_score}, cả \texttt{lgbm\_a\_v5} (\texttt{num\_leaves=6}, \texttt{max\_bin=511}) lẫn \texttt{lgbm\_a\_v7} (\texttt{num\_leaves=4}, \texttt{max\_bin=255}) đều tụt về \textbf{0,95062} (thấp hơn \texttt{lgbm\_a\_v3} tới -0,00022), còn \texttt{lgbm\_a\_v8} standalone trên \texttt{fe\_v2} (\texttt{0,95004}) cũng kém \texttt{lgbm\_a\_v4} (\texttt{0,95022}). Phân tích cho thấy hai nguyên nhân: (i) \texttt{glm\_c\_v2} tích hợp Spline bậc 3 cùng 33 cặp và 8 bộ ba TE đã hấp thụ phần lớn tín hiệu phi tuyến mượt, khiến phần dư còn lại mảnh và nhiễu hơn cho cây nông khai thác; (ii) \texttt{fe\_v2} loại bỏ các khóa tiền tố thô \texttt{first1/2/3} vốn lại tạo ra các điểm cắt rời rạc bổ trợ cho cây.
-    \item \textbf{Cải tiến 2 -- Kiến trúc Hybrid \texttt{fe\_v1+fe\_v2} + \texttt{glm\_c\_v1} init và ExtraTrees:} Để thoát bẫy này, nhóm thử \texttt{lgbm\_a\_v6} với \texttt{extra\_trees=True} và \texttt{max\_bin=1023} đạt \textbf{0,95027} (tạo độ đa dạng cao), rồi triển khai \textbf{\texttt{lgbm\_a\_v10}}: gộp trọn vẹn đặc trưng của cả \texttt{fe\_v1} và \texttt{fe\_v2}, nhưng quay lại khởi tạo bằng \texttt{glm\_c\_v1} vốn giữ không gian phần dư thoáng và tối ưu hơn cho cây nông (\texttt{num\_leaves=6}, \texttt{feature\_fraction=0,25}, \texttt{min\_child\_samples=80}, \texttt{lambda\_l2=5,0}, trung bình 2 seed \texttt{[42, 2026]}). Kết quả, \texttt{lgbm\_a\_v10} lập đỉnh mới \textbf{0,95098 OOF AUC} (Mean Fold 0,95101, LogLoss 0,04411, \textbf{Public LB 0,95125}, \textbf{Private LB 0,94820}), trở thành mô hình đơn lẻ mạnh nhất dự án trên cả CV, Public LB lẫn Private LB. Phiên bản standalone tương ứng \texttt{lgbm\_a\_v9} cũng phục hồi lên 0,95013.
+\subsection{Họ Cây tăng cường độ dốc (GBDT): Quy luật chung và Tinh chỉnh đặc thù}
+Thay vì trình bày rời rạc, hành trình của 20 mô hình cây (LightGBM, XGBoost GPU, CatBoost) thể hiện rõ \emph{một quỹ đạo tiến hóa chung} gắn với không gian đặc trưng và không gian phần dư, đi kèm \emph{ba nút thắt kiến trúc đặc thù} của từng thuật toán:
+
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textbf{Quỹ đạo chung qua 4 bước tiến hóa:} (i) Trên 24 cột gốc, cả ba họ đều chạm trần quanh 0,9465--0,9470; khi đưa hàng trăm cột Digit-TE (\texttt{fe\_v1}) vào, cây sâu dễ chia nhánh tham lam theo nhiễu các cột TE phương sai cao và phải xấp xỉ lại tổng tuyến tính hàng trăm logit bằng hàm bậc thang; (ii) Khởi tạo bằng \texttt{glm\_c\_v1} (\texttt{init\_score}/\texttt{base\_margin}/\texttt{baseline}) và ép cây cực nông giúp cây tập trung học \emph{phần dư phi tuyến}, đưa cả ba họ vượt mốc 0,9506 (\texttt{lgbm\_a\_v3}: 0,95084, \texttt{xgb\_b\_v2}: 0,95073, \texttt{cat\_c\_v2}: 0,95062); (iii) Ở Giai đoạn 4a, khi nâng cấp sang \texttt{fe\_v2} và đổi khởi tạo sang \texttt{glm\_c\_v2}, cả ba họ đồng loạt sụt giảm (\texttt{lgbm\_a\_v5}/\texttt{v7}: 0,95062, \texttt{xgb\_b\_v4}: 0,95057, \texttt{cat\_c\_v3}: 0,95028) do \texttt{glm\_c\_v2} tích hợp Spline bậc 3 cùng 33 cặp/8 bộ ba TE đã làm bão hòa phần dư mượt và thiếu khóa cắt rời rạc \texttt{first1/2/3}; (iv) Hợp nhất \textbf{Hybrid \texttt{fe\_v1+fe\_v2} + quay lại khởi tạo \texttt{glm\_c\_v1}} (trung bình 2 seed \texttt{[42, 2026]}, giảm tỷ lệ chọn cột xuống 0,25 để chống cộng tuyến) giúp cả ba họ đạt đỉnh cao nhất, trong khi các bản \textbf{Standalone} (\texttt{lgbm\_a\_v4}/\texttt{v9}, \texttt{xgb\_b\_v3}/\texttt{v5}) được duy trì làm đối trọng đa dạng tương quan ($\sim$0,982).
+    \item \textbf{LightGBM (Thành viên A: \texttt{lgbm\_a\_v1} \texorpdfstring{$\rightarrow$}{->} \texttt{lgbm\_a\_v10}):} Khai thác cơ chế \emph{leaf-wise} và chia hạng mục gốc, nhưng \texttt{lgbm\_a\_v1} (\texttt{num\_leaves=63}) bị overfit sớm (0,94494 trên \texttt{data/folds.csv}), phải hạ xuống \texttt{leaves=31} (\texttt{v2}: 0,94647) rồi \texttt{4--6} lá ở nhánh phần dư. Thành viên A cũng thử biến thể \texttt{extra\_trees=True} với \texttt{max\_bin=1023} (\texttt{lgbm\_a\_v6}: 0,95027) trước khi chốt \textbf{\texttt{lgbm\_a\_v10}} (\texttt{leaves=6}, \texttt{feature\_fraction=0,25}, \texttt{min\_child\_samples=80}, \texttt{lambda\_l2=5,0}), lập đỉnh \textbf{0,95098 OOF AUC} (Mean Fold 0,95101, LogLoss 0,04411, \textbf{Public LB 0,95125}, \textbf{Private LB 0,94820}) -- mô hình đơn lẻ mạnh nhất trên cả CV lẫn hai bảng xếp hạng. Bản standalone \texttt{lgbm\_a\_v9} cũng phục hồi lên 0,95013.
+    \item \textbf{XGBoost GPU (Thành viên B: \texttt{xgb\_b\_v1} \texorpdfstring{$\rightarrow$}{->} \texttt{xgb\_b\_v6}):} Khác LightGBM, XGBoost đòi hỏi mã hóa \texttt{OrdinalEncoder} cho 5 biến phân loại trước khi chạy thuật toán \texttt{hist} trên GPU. Nhờ độ sâu nông hợp lý, \texttt{xgb\_b\_v1} dẫn đầu nhóm 24 cột gốc (0,94697, Private LB 0,94398) và \texttt{xgb\_b\_v2} dẫn đầu đơn lẻ vòng 3 (\textbf{Public LB 0,95110, Private LB 0,94806}). Trên tập Hybrid, \textbf{\texttt{xgb\_b\_v6}} giữ chặt \texttt{max\_depth=3}, siết điều chuẩn (\texttt{min\_child\_weight=30}, \texttt{reg\_lambda=8,0}, \texttt{reg\_alpha=0,5}, \texttt{max\_bin=511}, \texttt{colsample\_bytree=0,25}), đạt \textbf{0,95091 OOF AUC} (LogLoss 0,04413); bản standalone \texttt{xgb\_b\_v5} (0,94986) giữ tương quan hạng với \texttt{lgbm\_a\_v10} chỉ ở mức 0,9815.
+    \item \textbf{CatBoost (Thành viên C: \texttt{cat\_c\_v1} \texorpdfstring{$\rightarrow$}{->} \texttt{cat\_c\_v4}):} Sử dụng cây đối xứng (\emph{oblivious trees} -- toàn bộ nút cùng tầng chia theo một cặp biến/ngưỡng), CatBoost kháng nhiễu tốt ở \texttt{cat\_c\_v1} (0,94665, Private 0,94382) và \texttt{cat\_c\_v2} (0,95062, Private 0,94771), nhưng tụt sâu nhất khi dùng \texttt{fe\_v2 + glm\_c\_v2} (\texttt{cat\_c\_v3}: -0,00034 xuống 0,95028) do phần dư phẳng làm mờ hướng chia toàn cục và mặc định GPU chỉ dùng 128 border. Phiên bản \textbf{\texttt{cat\_c\_v4}} khắc phục bằng khởi tạo \texttt{glm\_c\_v1} trên Hybrid, chủ động nâng \textbf{\texttt{border\_count=254}} và \texttt{l2\_leaf\_reg=12,0} với 2 seed, phục hồi lên \textbf{0,95058} (Mean Fold 0,95062) để bổ sung cấu trúc cây đối xứng cho Ensemble.
 \end{enumerate}
-
-\subsection{Họ XGBoost GPU (Thành viên B: \texttt{xgb\_b\_v1} \texorpdfstring{$\rightarrow$}{->} \texttt{xgb\_b\_v6})}
-\textbf{Khó khăn:} Khác với cơ chế chia hạng mục tối ưu gốc của LightGBM, XGBoost yêu cầu mã hóa số nguyên (\texttt{OrdinalEncoder}) cho 5 biến phân loại trước khi chạy phương pháp \texttt{hist} trên GPU. Trên dữ liệu gốc, \texttt{xgb\_b\_v1} (\texttt{max\_depth=4}, \texttt{min\_child\_weight=20}, \texttt{colsample=0,8}) dẫn đầu nhóm GBDT cơ sở với 0,94697 (Public LB 0,94759, Private LB 0,94398). Tuy nhiên khi sang không gian Digit-TE, cây độ sâu 4--6 dễ quá khớp vào các cụm TE có hỗ trợ nhỏ, và tương tự LightGBM, \texttt{xgb\_b\_v4} dùng \texttt{glm\_c\_v2} làm \texttt{base\_margin} trên \texttt{fe\_v2} bị tụt xuống 0,95057 so với 0,95073 của \texttt{xgb\_b\_v2} (vốn dẫn đầu vòng 3 với \textbf{Public LB 0,95110, Private LB 0,94806}).
-
-\textbf{Cải tiến:} Nhóm giữ chặt độ sâu cây \texttt{max\_depth=3} và tăng cường điều chuẩn lá (\texttt{min\_child\_weight=30}, \texttt{reg\_lambda=8,0}, \texttt{reg\_alpha=0,5}, \texttt{max\_bin=511}). Ở thế hệ cuối \textbf{\texttt{xgb\_b\_v6}}, mô hình sử dụng đặc trưng Hybrid \texttt{fe\_v1+fe\_v2}, quay lại dùng \texttt{glm\_c\_v1} làm \texttt{base\_margin}, giảm \texttt{colsample\_bytree=0,25} để chống cộng tuyến đặc trưng và lấy trung bình 2 seed \texttt{[42, 2026]}, đưa OOF AUC tăng vọt lên \textbf{0,95091} (LogLoss 0,04413). Bản standalone \texttt{xgb\_b\_v5} (\texttt{max\_depth=4}, không \texttt{base\_margin}) đạt 0,94986 nhưng có tương quan hạng với \texttt{lgbm\_a\_v10} chỉ là 0,9815, đóng góp tích cực về mặt đa dạng.
-
-\subsection{Họ CatBoost (Thành viên C: \texttt{cat\_c\_v1} \texorpdfstring{$\rightarrow$}{->} \texttt{cat\_c\_v4})}
-\textbf{Khó khăn:} CatBoost sử dụng cây đối xứng (oblivious trees -- toàn bộ các nút ở cùng độ sâu chia theo cùng một cặp biến và ngưỡng). Kiến trúc này kháng nhiễu tự nhiên trên 24 cột gốc (\texttt{cat\_c\_v1}: \texttt{depth=4}, 0,94665, Public LB 0,94736, Private LB 0,94382) và kết hợp tốt với \texttt{glm\_c\_v1} (\texttt{cat\_c\_v2}: \texttt{depth=3}, 0,95062, Public LB 0,95064, Private LB 0,94771). Tuy vậy, khi chuyển sang \texttt{fe\_v2} + \texttt{glm\_c\_v2} (\texttt{cat\_c\_v3}, chạy GPU \texttt{depth=4}), CatBoost chịu mức sụt giảm nặng nề nhất trong các GBDT (\textbf{-0,00034}, xuống còn 0,95028). Nguyên nhân là cây đối xứng phụ thuộc vào các hướng chia toàn cục mạnh và ranh giới lượng tử sắc nét; phần dư quá phẳng của \texttt{glm\_c\_v2} làm mờ tín hiệu chia toàn cục, đồng thời bộ lượng tử hóa mặc định trên CatBoost GPU (128 border) làm mất độ mịn của các khóa chữ số.
-
-\textbf{Cải tiến:} Phiên bản \textbf{\texttt{cat\_c\_v4}} quay về \texttt{baseline} từ \texttt{glm\_c\_v1} trên tập Hybrid \texttt{fe\_v1+fe\_v2}, chủ động nâng \texttt{border\_count=254} trên GPU và siết \texttt{l2\_leaf\_reg=12,0} với 2 seed \texttt{[42, 2026]}, giúp mô hình phục hồi lên \textbf{0,95058} (Mean Fold 0,95062) trong khi duy trì cơ chế chia cây đối xứng khác biệt với LightGBM/XGBoost.
 
 \subsection{Họ Học sâu Bảng biểu -- Tabular Deep Learning}
 Đây là họ mô hình trải qua hành trình chông gai nhưng có bước nhảy lớn nhất toàn dự án (+0,00882 OOF AUC từ 0,94167 lên 0,95049), với 4 khó khăn thực nghiệm được định lượng rõ ràng trên Hình~\ref{fig:dl_diag}:
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/fig3_dl_calibration_diagnostics.pdf}
+\includegraphics[width=0.86\textwidth]{figures/fig3_dl_calibration_diagnostics.pdf}
 \caption{Chẩn đoán lỗi trên họ Deep Learning: (a) Xác suất dự đoán trung bình từng fold phơi bày lỗi trôi calibration của \texttt{mlp\_c\_v2} (biến thiên 1,33\%--1,59\%) và sự ổn định tuyệt đối tại 1,670\% sau khi áp dụng \texttt{brentq} ở \texttt{mlp\_c\_v3}/\texttt{realmlp\_c\_v2}; (b) Sự tăng vọt LogLoss của \texttt{realmlp\_c\_v1} (0,05626) do Label Smoothing mặc định 0,1 và mức cải thiện về 0,04426 khi đặt \texttt{use\_ls=False}.}
 \label{fig:dl_diag}
 \end{figure*}
@@ -362,7 +353,7 @@ Context-Aware Residual Meta-GBDT & 0,95120 & -- \\
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.88\textwidth]{figures/fig4_diversity_ensemble.pdf}
+\includegraphics[width=0.79\textwidth]{figures/fig4_diversity_ensemble.pdf}
 \caption{Đa dạng mô hình và phân bổ trọng số: (a) Tương quan hạng cho thấy cụm GBDT phần dư liên kết chặt (0,997--0,999), còn GBDT độc lập ($\sim$0,982) và Học sâu (0,968--0,986) tách biệt rõ; (b) Tỷ trọng Nested-CV giữa \texttt{ens\_c\_v4} và \texttt{ens\_c\_v4\_balanced}.}
 \label{fig:diversity_ens}
 \end{figure*}
@@ -376,18 +367,13 @@ Context-Aware Residual Meta-GBDT & 0,95120 & -- \\
 
 Để khắc phục, nhóm thay thế mục tiêu MSE bằng \textbf{tối ưu hóa hàm mất mát Binary Cross-Entropy có điều chuẩn L2 bằng gradient giải tích (\texttt{fit\_nonneg\_bce\_weights}, L-BFGS-B)} trên không gian lai \textbf{70\% Probit-Rank + 30\% Clipped Z-Logit} ($\text{clip}(\cdot, [-4{,}5; 4{,}5])$), nhằm bảo tồn cả độ ổn định thứ hạng của Probit lẫn thông tin độ tin cậy đuôi của Logit, rồi căn chỉnh cuối qua chuẩn hóa Probit trong từng fold. Giải pháp này (kết hợp cùng thử nghiệm Context-Aware Shallow Meta-GBDT đạt 0,95120) đẩy OOF AUC của \textbf{\texttt{ens\_c\_v4}} lên \textbf{0,95121} (\textbf{Public LB 0,95131}, \textbf{Private LB 0,94847}). Từ 25 mô hình ứng viên, bộ tối ưu tự động giữ lại \textbf{20 mô hình có trọng số dương} (8 LightGBM, 4 XGBoost, 3 CatBoost, 5 Pure DL) với cơ cấu cực kỳ hợp lý (Hình~\ref{fig:diversity_ens}b): \textbf{76,95\% GBDT} (vừa có GBDT phần dư \texttt{lgbm\_a\_v10} 10,21\%, \texttt{cat\_c\_v2} 8,10\%, \texttt{xgb\_b\_v6} 7,78\% vừa giữ tỷ trọng lớn cho GBDT độc lập \texttt{lgbm\_a\_v4} 9,64\%, \texttt{lgbm\_a\_v9} 6,77\%) kết hợp \textbf{23,05\% Pure Tabular DL} (dẫn đầu là \texttt{mlp\_c\_v3} 10,99\% nhờ tương tác CrossNet, \texttt{realmlp\_c\_v1} 6,42\%, \texttt{realmlp\_c\_v2} 4,08\%).
 
-Cuối cùng, tuân theo nguyên tắc phòng ngừa quá khớp trọng số meta trên Private Leaderboard, nhóm chốt hai bài nộp chính thức bổ trợ nhau: (1) \textbf{\texttt{ens\_c\_v4.csv}} (OOF \textbf{0,95121}, Public LB \textbf{0,95131}, Private LB \textbf{0,94847}) tối đa hóa sức mạnh hợp nhất đa họ ML+DL; và (2) \textbf{\texttt{lgbm\_a\_v10.csv}} (OOF \textbf{0,95098}, Mean Fold \textbf{0,95101}, Public LB \textbf{0,95125}, Private LB \textbf{0,94820}) -- mô hình đơn lẻ mạnh nhất trên cả CV lẫn hai bảng xếp hạng. Phương án tham chiếu \texttt{ens\_c\_v4\_balanced} (62\% GBDT / 32\% DL / 6\% GLM, OOF 0,95118, Public LB 0,95123, Private LB \textbf{0,94845}) được lưu làm mốc đối chứng đa dạng (đồng thời giữ nguyên phạm vi thuần ML+DL, loại bỏ các thử nghiệm trộn ngoại lai/LLM khỏi giải pháp).
+Cuối cùng, nhằm phòng ngừa quá khớp trọng số meta trên Private Leaderboard, nhóm chốt hai bài nộp chính thức bổ trợ nhau: (1) \textbf{\texttt{ens\_c\_v4.csv}} (OOF \textbf{0,95121}, Public LB \textbf{0,95131}, Private LB \textbf{0,94847}) tối đa hóa hợp nhất đa họ ML+DL; và (2) \textbf{\texttt{lgbm\_a\_v10.csv}} (OOF \textbf{0,95098}, Mean Fold \textbf{0,95101}, Public LB \textbf{0,95125}, Private LB \textbf{0,94820}) -- mô hình đơn lẻ mạnh nhất trên cả CV lẫn hai bảng xếp hạng. Phương án \texttt{ens\_c\_v4\_balanced} (62\% GBDT / 32\% DL / 6\% GLM, OOF 0,95118, Public LB 0,95123, Private LB \textbf{0,94845}) được giữ làm mốc đối chứng đa dạng.
 
 \subsection{Kiểm chứng tổng quát hóa Public \texorpdfstring{$\rightarrow$}{->} Private Leaderboard}
 Kết quả Private Leaderboard sau khi cuộc thi kết thúc xác nhận ba giá trị kỹ thuật cốt lõi của quy trình kiểm định chéo nội bộ:
-\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-    \item \textbf{Độ tin cậy dự báo gần như tuyệt đối của CV 5-Fold (\texttt{data/folds.csv}):} Trên 18 mô hình thuần ML+DL được nộp trong hệ thống chung của nhóm (Bảng~\ref{tab:all_models}), tương quan giữa OOF AUC và Private LB đạt \textbf{Pearson $r = 0{,}9946$} và \textbf{Spearman $\rho = 0{,}9602$}, cao hơn cả tương quan giữa Public LB và Private LB ($r = 0{,}9925$, $\rho = 0{,}9571$). Nhờ kiểm soát rò rỉ nghiêm ngặt ở mọi tầng (\texttt{Digit-TE}, \texttt{glm\_logits\_cache}, \texttt{brentq}, Nested-CV), thứ tự xếp hạng trên CV phản ánh trung thực năng lực trên tập dữ liệu ẩn.
-    \item \textbf{Sức bền vượt trội của Tabular Deep Learning trước dịch chuyển phân phối:} Toàn bộ mô hình đều có mức dịch âm từ Public sang Private LB do khác biệt phân phối giữa hai phần tập kiểm thử. Ở Giai đoạn 1--2, \texttt{mlp\_c\_v1} sụt tới \textbf{-0,00519} (0,94326 $\rightarrow$ 0,93807) do \texttt{BatchNorm} và \texttt{StandardScaler} nhạy cảm với ngoại lệ, còn GBDT gốc sụt từ -0,00310 đến -0,00361. Trái lại, sau khi chuẩn hóa \texttt{QuantileTransformer}, nhúng PLR, bỏ Label Smoothing và hiệu chỉnh \texttt{brentq}, \textbf{\texttt{realmlp\_c\_v2}} chỉ dịch \textbf{-0,00243} (0,95057 $\rightarrow$ \textbf{0,94814}) -- mức dịch nhỏ nhất toàn dự án! Nhờ tính bền vững này, \texttt{realmlp\_c\_v2} dù thấp hơn cụm GBDT vòng 3 trên Public LB vẫn vươn lên ngang bằng toàn bộ tổ hợp 6 mô hình \texttt{ens\_c\_v3\_balanced} (\textbf{0,94814}) và vượt \texttt{xgb\_b\_v2} (0,94806), \texttt{lgbm\_a\_v3} (0,94803) trên Private LB.
-    \item \textbf{Giá trị thực chiến của việc kết hợp đa họ DL + GBDT:} Trên Public LB, chênh lệch giữa \texttt{ens\_c\_v4} (0,95131) và \texttt{lgbm\_a\_v10} (0,95125) chỉ là +0,00006 (thậm chí \texttt{ens\_c\_v4\_balanced} đạt 0,95123, thấp hơn \texttt{lgbm\_a\_v10}). Tuy nhiên trên Private LB, nhờ 23,05\% trọng số Pure DL giúp triệt tiêu sai số dịch chuyển phân phối, \texttt{ens\_c\_v4} đạt \textbf{0,94847}, nới rộng khoảng cách trước \texttt{lgbm\_a\_v10} (\textbf{0,94820}) lên \textbf{+0,00027} (gấp \textbf{4,5 lần} trên Public LB); phương án \texttt{ens\_c\_v4\_balanced} (32\% DL) cũng giữ được \textbf{0,94845} với độ dịch Public$\rightarrow$Private thấp nhất nhóm ensemble (-0,00278). Kết quả chứng tỏ quyết định chọn mô hình và chốt bài theo CV đa dạng thay vì tối ưu mù quáng trên Public LB đã mang lại lợi thế quyết định trên Private LB.
-\end{enumerate}
 
 \begin{table*}[!t]
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.04}
 \setlength{\tabcolsep}{4pt}
 \caption{\MakeUppercase{Phân công công việc và tỷ lệ đóng góp của các thành viên nhóm No Mercy}}
 \label{tab:work_allocation}
@@ -398,13 +384,19 @@ Kết quả Private Leaderboard sau khi cuộc thi kết thúc xác nhận ba gi
 \textbf{Thành viên} & \textbf{MSSV} & \textbf{Phân công công việc} & \textbf{Đóng góp} \\
 \midrule
 Trần Nhật Hưng & 24021507 & \textbf{Phụ trách chính LightGBM} (\texttt{lgbm\_a\_v1}--\texttt{v10}: Baseline, GLM-Boost, ExtraTrees, Hybrid). Phối hợp khởi tạo repo, thiết lập \texttt{folds.csv}, thực hiện EDA (biến mục tiêu, phân phối lệch), thiết kế khóa chữ số \texttt{fe\_v1}/\texttt{fe\_v2}, thử nghiệm GLM/DL và biên soạn mục Đặc trưng, LightGBM. & 34\% \\
-\addlinespace[3pt]
+\addlinespace[1.5pt]
 Cao Anh Minh & 24021563 & \textbf{Phụ trách chính XGBoost GPU} (\texttt{xgb\_b\_v1}--\texttt{v6}: \texttt{hist} GPU, \texttt{base\_margin}, multi-seed Hybrid). Phối hợp thực hiện EDA (biến đếm, tương quan), kiểm định chéo chuẩn chung, thiết kế đặc trưng Group-Relative \& cặp tương tác \texttt{fe\_v1}/\texttt{fe\_v2}, đánh giá GLM/Ensemble và biên soạn mục XGBoost, đối soát kết quả. & 33\% \\
-\addlinespace[3pt]
+\addlinespace[1.5pt]
 Phạm Hồng Nam & 24021579 & \textbf{Phụ trách chính CatBoost} (\texttt{cat\_c\_v1}--\texttt{v4}: cây đối xứng GPU, \texttt{border\_count=254}, Hybrid). Phối hợp thực hiện EDA (cờ Boolean, hạng mục), chuẩn hóa OOF, triển khai nhóm Tabular Deep Learning (PyTorch, PyTabKit, hiệu chỉnh \texttt{brentq}), Ensemble (\texttt{ens\_c\_v1}--\texttt{v4}) và biên soạn mục DL, Ensemble, tổng kết. & 33\% \\
 \bottomrule
 \end{tabularx}
 \end{table*}
+
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textbf{Độ tin cậy dự báo gần như tuyệt đối của CV 5-Fold (\texttt{data/folds.csv}):} Trên 18 mô hình thuần ML+DL được nộp trong hệ thống chung của nhóm (Bảng~\ref{tab:all_models}), tương quan giữa OOF AUC và Private LB đạt \textbf{Pearson $r = 0{,}9946$} và \textbf{Spearman $\rho = 0{,}9602$}, cao hơn cả tương quan giữa Public LB và Private LB ($r = 0{,}9925$, $\rho = 0{,}9571$). Nhờ kiểm soát rò rỉ nghiêm ngặt ở mọi tầng (\texttt{Digit-TE}, \texttt{glm\_logits\_cache}, \texttt{brentq}, Nested-CV), thứ tự xếp hạng trên CV phản ánh trung thực năng lực trên tập dữ liệu ẩn.
+    \item \textbf{Sức bền vượt trội của Tabular Deep Learning trước dịch chuyển phân phối:} Toàn bộ mô hình đều có mức dịch âm từ Public sang Private LB do khác biệt phân phối giữa hai phần tập kiểm thử. Ở Giai đoạn 1--2, \texttt{mlp\_c\_v1} sụt tới \textbf{-0,00519} (0,94326 $\rightarrow$ 0,93807) do \texttt{BatchNorm} và \texttt{StandardScaler} nhạy cảm với ngoại lệ, còn GBDT gốc sụt từ -0,00310 đến -0,00361. Trái lại, sau khi chuẩn hóa \texttt{QuantileTransformer}, nhúng PLR, bỏ Label Smoothing và hiệu chỉnh \texttt{brentq}, \textbf{\texttt{realmlp\_c\_v2}} chỉ dịch \textbf{-0,00243} (0,95057 $\rightarrow$ \textbf{0,94814}) -- mức dịch nhỏ nhất toàn dự án! Nhờ tính bền vững này, \texttt{realmlp\_c\_v2} dù thấp hơn cụm GBDT vòng 3 trên Public LB vẫn vươn lên ngang bằng toàn bộ tổ hợp 6 mô hình \texttt{ens\_c\_v3\_balanced} (\textbf{0,94814}) và vượt \texttt{xgb\_b\_v2} (0,94806), \texttt{lgbm\_a\_v3} (0,94803) trên Private LB.
+    \item \textbf{Giá trị thực chiến của việc kết hợp đa họ DL + GBDT:} Trên Public LB, chênh lệch giữa \texttt{ens\_c\_v4} (0,95131) và \texttt{lgbm\_a\_v10} (0,95125) chỉ là +0,00006 (thậm chí \texttt{ens\_c\_v4\_balanced} đạt 0,95123, thấp hơn \texttt{lgbm\_a\_v10}). Tuy nhiên trên Private LB, nhờ 23,05\% trọng số Pure DL giúp triệt tiêu sai số dịch chuyển phân phối, \texttt{ens\_c\_v4} đạt \textbf{0,94847}, nới rộng khoảng cách trước \texttt{lgbm\_a\_v10} (\textbf{0,94820}) lên \textbf{+0,00027} (gấp \textbf{4,5 lần} trên Public LB); phương án \texttt{ens\_c\_v4\_balanced} (32\% DL) cũng giữ được \textbf{0,94845} với độ dịch Public$\rightarrow$Private thấp nhất nhóm ensemble (-0,00278). Kết quả chứng tỏ quyết định chọn mô hình và chốt bài theo CV đa dạng thay vì tối ưu mù quáng trên Public LB đã mang lại lợi thế quyết định trên Private LB.
+\end{enumerate}
 
 \section{Phân công công việc}
 Toàn bộ dự án được triển khai theo mô hình phân công kết hợp: mỗi thành viên chịu trách nhiệm chuyên sâu một họ GBDT chủ lực (LightGBM, XGBoost hoặc CatBoost), trong khi các hạng mục nền tảng và nâng cao còn lại (khám phá dữ liệu EDA, thiết kế bộ chia 5-fold chung, xây dựng đặc trưng \texttt{fe\_v1}/\texttt{fe\_v2}, nhóm mô hình bổ trợ GLM/Deep Learning, tối ưu Ensemble và viết báo cáo) được cả nhóm cùng tham gia và phân bổ đồng đều như trong Bảng~\ref{tab:work_allocation}.
@@ -424,8 +416,8 @@ Trong hướng phát triển tiếp theo, nhóm đề xuất kiểm định thê
 Nhóm xin chân thành cảm ơn giảng viên hướng dẫn môn Học máy đã tạo điều kiện nghiên cứu và định hướng phương pháp đánh giá thực nghiệm chặt chẽ, đồng thời cảm ơn sự phối hợp đồng bộ giữa các thành viên trên hệ thống Kaggle và GitHub trong suốt quá trình thực hiện đồ án.
 
 \balance
-{\footnotesize
 \begin{thebibliography}{8}
+\scriptsize
 
 \bibitem{ke2017lightgbm}
 G.~Ke, Q.~Meng, T.~Finley, T.~Wang, W.~Chen, W.~Ma, Q.~Ye, and T.-Y.~Liu, ``LightGBM: A Highly Efficient Gradient Boosting Decision Tree,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~30, 2017.
@@ -452,6 +444,5 @@ Y.~Gorishniy, A.~Kotlyarov, I.~Rubachev, and A.~Babenko, ``TabM: Advancing Tabul
 R.~Caruana, A.~Niculescu-Mizil, G.~Crew, and A.~Ksikes, ``Ensemble Selection from Libraries of Models,'' in \emph{Proc. 21st Int. Conf. Machine Learning (ICML)}, 2004.
 
 \end{thebibliography}
-}
 
 \end{document}

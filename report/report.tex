@@ -383,11 +383,11 @@ Kết quả Private Leaderboard sau khi cuộc thi kết thúc xác nhận ba gi
 \toprule
 \textbf{Thành viên} & \textbf{MSSV} & \textbf{Phân công công việc} & \textbf{Đóng góp} \\
 \midrule
-Trần Nhật Hưng & 24021507 & \textbf{Phụ trách chính LightGBM} (\texttt{lgbm\_a\_v1}--\texttt{v10}: Baseline, GLM-Boost, ExtraTrees, Hybrid). Phối hợp khởi tạo repo, thiết lập \texttt{folds.csv}, thực hiện EDA (biến mục tiêu, phân phối lệch), thiết kế khóa chữ số \texttt{fe\_v1}/\texttt{fe\_v2}, thử nghiệm GLM/DL và biên soạn mục Đặc trưng, LightGBM. & 34\% \\
+Trần Nhật Hưng & 24021507 & \textbf{LightGBM}: phát triển nhánh LightGBM; phụ trách khám phá dữ liệu (EDA), xây dựng bộ đặc trưng dùng chung và đồng biên soạn báo cáo. & 34\% \\
 \addlinespace[1.5pt]
-Cao Anh Minh & 24021563 & \textbf{Phụ trách chính XGBoost GPU} (\texttt{xgb\_b\_v1}--\texttt{v6}: \texttt{hist} GPU, \texttt{base\_margin}, multi-seed Hybrid). Phối hợp thực hiện EDA (biến đếm, tương quan), kiểm định chéo chuẩn chung, thiết kế đặc trưng Group-Relative \& cặp tương tác \texttt{fe\_v1}/\texttt{fe\_v2}, đánh giá GLM/Ensemble và biên soạn mục XGBoost, đối soát kết quả. & 33\% \\
+Cao Anh Minh & 24021563 & \textbf{XGBoost}: phát triển nhánh XGBoost; phụ trách thử nghiệm mô hình bổ trợ (GLM, Deep Learning), đối chiếu CV và đồng biên soạn báo cáo. & 33\% \\
 \addlinespace[1.5pt]
-Phạm Hồng Nam & 24021579 & \textbf{Phụ trách chính CatBoost} (\texttt{cat\_c\_v1}--\texttt{v4}: cây đối xứng GPU, \texttt{border\_count=254}, Hybrid). Phối hợp thực hiện EDA (cờ Boolean, hạng mục), chuẩn hóa OOF, triển khai nhóm Tabular Deep Learning (PyTorch, PyTabKit, hiệu chỉnh \texttt{brentq}), Ensemble (\texttt{ens\_c\_v1}--\texttt{v4}) và biên soạn mục DL, Ensemble, tổng kết. & 33\% \\
+Phạm Hồng Nam & 24021579 & \textbf{CatBoost}: phát triển nhánh CatBoost; phụ trách tổng hợp Ensemble, kiểm chứng kết quả nộp bài và đồng biên soạn báo cáo. & 33\% \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -399,7 +399,7 @@ Phạm Hồng Nam & 24021579 & \textbf{Phụ trách chính CatBoost} (\texttt{ca
 \end{enumerate}
 
 \section{Phân công công việc}
-Toàn bộ dự án được triển khai theo mô hình phân công kết hợp: mỗi thành viên chịu trách nhiệm chuyên sâu một họ GBDT chủ lực (LightGBM, XGBoost hoặc CatBoost), trong khi các hạng mục nền tảng và nâng cao còn lại (khám phá dữ liệu EDA, thiết kế bộ chia 5-fold chung, xây dựng đặc trưng \texttt{fe\_v1}/\texttt{fe\_v2}, nhóm mô hình bổ trợ GLM/Deep Learning, tối ưu Ensemble và viết báo cáo) được cả nhóm cùng tham gia và phân bổ đồng đều như trong Bảng~\ref{tab:work_allocation}.
+Công việc được chia đều cho cả ba thành viên theo từng nhánh mô hình chính: Hưng phụ trách LightGBM, Minh phụ trách XGBoost và Nam phụ trách CatBoost. Các hạng mục dùng chung gồm EDA và đặc trưng, mô hình bổ trợ (GLM, Deep Learning) và tổng hợp Ensemble được phân bổ cân đối giữa ba người; cả nhóm cùng thống nhất bộ chia 5-fold, rà soát kết quả và hoàn thiện báo cáo như Bảng~\ref{tab:work_allocation}.
 
 \section{Kết luận và Bài học kinh nghiệm}
 Dự án chứng minh quy trình cải tiến bằng chẩn đoán thực nghiệm: trên dữ liệu gian lận 1,67\%, đột phá đến từ bốn nguyên lý cốt lõi:
@@ -409,8 +409,6 @@ Dự án chứng minh quy trình cải tiến bằng chẩn đoán thực nghi�
     \item \textbf{Kỷ luật hiệu chỉnh cho Học sâu trên dữ liệu mất cân bằng:} Học sâu bảng biểu cần Periodic/PLR Embeddings và QuantileTransformer để vượt qua thiên kiến phổ, cần hiệu chỉnh Prior-Shift theo từng fold (\texttt{brentq}) để chặn tụt OOF khi ghép fold, và tuyệt đối phải tắt Label Smoothing mặc định (\texttt{use\_ls=False}) khi tỷ lệ dương chỉ ở mức 1--2\%.
     \item \textbf{Đa dạng hóa thực chất trong Ensemble:} Kết hợp các họ thuật toán có tương quan thấp (Residual GBDT + Standalone GBDT + DCNv2/RealMLP/TabM) bằng tối ưu BCE trên không gian lai Probit--Logit mang lại mức tăng bền vững trên cả CV (0,95121), Public LB (0,95131) và Private LB (0,94847), nới rộng lợi thế trước mô hình đơn lẻ mạnh nhất từ +0,00006 trên Public LB lên +0,00027 trên Private LB.
 \end{enumerate}
-
-Trong hướng phát triển tiếp theo, nhóm đề xuất kiểm định thêm các biến thể Tabular Foundation Model tự huấn luyện nội bộ hoặc tối ưu hóa trực tiếp ngưỡng chi phí ra quyết định (Expected Cost / Precision@K) thay vì chỉ dừng ở bài toán xếp hạng ROC-AUC.
 
 \section*{Cảm tạ}
 Nhóm xin chân thành cảm ơn giảng viên hướng dẫn môn Học máy đã tạo điều kiện nghiên cứu và định hướng phương pháp đánh giá thực nghiệm chặt chẽ, đồng thời cảm ơn sự phối hợp đồng bộ giữa các thành viên trên hệ thống Kaggle và GitHub trong suốt quá trình thực hiện đồ án.

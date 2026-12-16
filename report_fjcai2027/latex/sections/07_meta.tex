@@ -1,0 +1,25 @@
+\subsection{Tối ưu trọng số và tạo dự đoán test}
+\begin{figure}[H]\centering\includegraphics[width=\columnwidth]{figures/08_ensemble_pipeline.pdf}\caption{Pipeline Hybrid BCE. Tỷ lệ 70/30 của hai biểu diễn khác với trọng số học được của các ứng viên.}\end{figure}
+Hàm mục tiêu của Hybrid BCE là
+\begin{equation}\min_{w,a,b}\frac1N\sum_i BCE(y_i,\sigma(aH_iw+b))+\lambda\|w\|_2^2,\end{equation}
+với \(w_j\ge0\), \(\sum_jw_j=1\), \(\lambda=10^{-4}\). Code chuẩn hóa các trọng số không âm bên trong phép tối ưu L-BFGS-B, giới hạn \(a\) từ 0,2 tới 3 và \(b\) từ -10 tới 0, tối đa 150 iteration. BCE là hàm mục tiêu khả vi dùng học trọng số, còn lựa chọn chiến lược được đánh giá theo AUC.
+
+\begin{table}[H]\centering\caption{Các phương pháp học trọng số theo bảng lịch sử.}\label{tab:strategies}
+\begin{tabular}{lr}\toprule Phương pháp & OOF AUC\\\midrule Non-negative Ridge Probit &0,95105\\ Meta-Logistic &0,95116\\ Balanced Diverse &0,95118\\ Probit BCE &0,95119\\ Hybrid BCE &\textbf{0,95121}\\\bottomrule\end{tabular}\end{table}
+Ridge lịch sử gán 43,61\% trọng số cho RealMLP v1, còn toàn bộ DL nhận 61,96\%. Hybrid BCE lịch sử phân bổ 76,95\% cho GBDT và 23,05\% cho DL. Kết quả so sánh hỗ trợ lựa chọn Hybrid trong các cấu hình đã thử. Trọng số lớn riêng lẻ không đủ để kết luận sai thuật toán hay định lượng đóng góp nhân quả.
+
+Trong nhánh Hybrid, xác suất meta-validation và meta-test được dịch logit riêng để khớp prior meta-train theo (\ref{eq:cal}). Đầu ra test đã hiệu chỉnh được trung bình qua năm meta-fold. Trong MLP v3, độ dịch được tìm trên validation rồi áp cùng giá trị cho test của mô hình đó. Hai cách dùng thông tin phân phối khác nhau cần được mô tả rõ.
+
+Code còn chuyển OOF Hybrid thành thứ hạng chuẩn hóa riêng theo fold trước khi tính điểm chiến lược. Test Hybrid vẫn dùng trung bình xác suất đã hiệu chỉnh. OOF sau chuẩn hóa có trung bình 0,5 và là điểm xếp hạng. Do đó không báo LogLoss trên mảng này như xác suất gian lận. Sự khác nhau giữa quy trình hậu xử lý OOF và test là một giới hạn khi dùng CV để dự báo chính xác mức cải thiện trên test.
+
+\subsection{Đối chứng trên thư viện OOF cố định}
+Chúng tôi học lại trọng số Hybrid BCE trong năm meta-fold cho ba thư viện gồm đủ 25 ứng viên, chỉ GBDT và chỉ DL. Các bước chuẩn hóa, hàm mất mát, seed chia fold và hậu xử lý được giữ cùng phương pháp. Không huấn luyện lại mô hình cơ sở. Đây là đối chứng về kết hợp trên thư viện OOF đã có, không phải Full Nested CV của quy trình chọn mô hình và tạo FE.
+\input{tables/meta_note.tex}
+Các kết quả này giúp phân biệt khả năng bổ trợ đo được với việc suy luận đóng góp từ trọng số. Trọng số và chênh lệch Private AUC riêng lẻ chưa chứng minh DL xử lý được mọi dạng dịch chuyển phân phối.
+
+\subsection{Khả năng tái lập và chi phí}
+\begin{table}[H]\centering\caption{Kết quả tái lập và tổng thời gian node phụ thuộc.}\label{tab:time}
+\begin{tabular}{lrr}\toprule Pipeline & OOF AUC & Phút\\\midrule LightGBM v10 &0,950992&19,47\\ Ensemble v2 &0,951029&62,40\\ Ensemble v3 Balanced &0,951048&52,40\\ Hybrid v4 &0,951216&347,21\\\bottomrule\end{tabular}\end{table}
+Thời gian gồm feature creation, fit, dự đoán và các node phụ thuộc, tính cache GLM một lần trong mỗi pipeline. Node Ensemble v4 bao gồm tìm kiếm nhiều chiến lược. Đây là thời gian tái lập trên Windows, bốn luồng và RTX A4000 Laptop GPU theo từng thư viện, không phải độ trễ suy luận hay thời gian của lần nộp lịch sử. Các môi trường Python, gói thư viện và hash nguồn được lưu cùng hồ sơ.
+
+Super-Blend thắng trong lần tái lập với OOF 0,951216963, cao hơn Hybrid 0,951216059 khoảng 0,000000904. Bài giữ Hybrid làm đối tượng so sánh với bài Selected và công bố sự khác biệt này. RealMLP v1 tái lập đạt 0,948561, thấp hơn điểm lịch sử 0,95003. Khác biệt nhấn mạnh việc giữ mã lượt chạy và không ghép các kết quả khác nguồn thành một thí nghiệm duy nhất.

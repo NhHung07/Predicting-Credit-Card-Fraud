@@ -1,0 +1,23 @@
+\section{Mạng nơ-ron trên dữ liệu bảng}
+\subsection{Động lực và quá trình phát triển}
+LightGBM v3 đến v10 tăng 0,00014 OOF AUC trong báo cáo lịch sử. Cùng lúc, các mô hình cây khởi tạo GLM có dự đoán tương đồng cao. Chúng tôi khảo sát mạng nơ-ron như một nguồn biểu diễn khác. Điểm thấp hơn của mô hình đơn không tự loại trừ khả năng bổ trợ khi kết hợp.
+
+MLP v1 lịch sử sử dụng các biến gốc, embedding cho biến phân loại, StandardScaler và BatchNorm, đạt OOF 0,94167. Các giả thuyết cải tiến xuất phát từ phân phối lệch và cấu trúc giá trị rời rạc trong EDA. MLP v2 kế thừa FE v1, thay chuẩn hóa biến số bằng QuantileTransformer, thêm Periodic Embedding và kiến trúc Wide\&Deep TabResNet. Embedding số tạo các thành phần sin/cos với tần số học được \cite{gorishniy}. Wide giữ đường tín hiệu tuyến tính, residual connection hỗ trợ truyền thông tin qua mạng.
+
+\begin{equation}\phi(x)=[\sin(2\pi w_1x),\cos(2\pi w_1x),\ldots].\end{equation}
+MLP v3 chuyển sang Neural View v2, thêm DCNv2 và hiệu chỉnh logit. Cross layer có dạng \(x_{l+1}=x_l+x_0\odot(W_lx_l+b_l)\), giúp tạo tương tác có cấu trúc \cite{dcn}. Việc bỏ Pair/Triple TE trong Neural View không loại bỏ khả năng học tương tác. Mạng nhận các đầu vào đơn biến và tự kết hợp chúng trong các lớp học được.
+
+RealMLP dùng cùng Neural View nhưng triển khai theo PyTabKit với PLR Embedding. Giữa v1 và v2, code còn thay đổi cấu hình mạng, lịch huấn luyện và tắt Label Smoothing. Bảng~\ref{tab:dl} mô tả các phiên bản lịch sử. Chưa thể quy toàn bộ chênh lệch riêng cho việc tắt smoothing.
+\begin{table}[H]\centering\caption{Các mạng nơ-ron theo báo cáo lịch sử.}\label{tab:dl}
+\begin{tabular}{lrr}\toprule Mô hình & OOF AUC & LogLoss\\\midrule MLP v1 &0,94167&0,04711\\ MLP v2 &0,94970&0,04480\\ MLP v3 &0,95019&0,04439\\ RealMLP v1 &0,95003&0,05626\\ RealMLP v2 &\textbf{0,95049}&\textbf{0,04426}\\\bottomrule\end{tabular}\end{table}
+
+\subsection{Chẩn đoán sự khác biệt giữa các fold}
+\begin{figure}[H]\centering\includegraphics[width=\columnwidth]{figures/05_neural_pipeline.pdf}\caption{Các kiến trúc đã thử. RealMLP là nhánh riêng cùng dùng Neural View, không phải một lớp nối thêm sau MLP v3.}\end{figure}
+MLP v2 lịch sử đạt Mean Fold AUC 0,95021 nhưng pooled OOF 0,94970. Mean Fold chỉ so sánh các giao dịch cùng fold, còn pooled OOF so sánh cả giao dịch thuộc các fold khác nhau. Điểm nền khác nhau giữa những mô hình fold có thể ảnh hưởng so sánh chéo này. Chênh lệch AUC không tự đo calibration.
+
+Chúng tôi dùng phép dịch logit, tìm \(\delta_f\) sao cho
+\begin{equation}\frac1{N_f}\sum_{i\in f}\sigma(z_i+\delta_f)=\pi_{\mathrm{train},f}.\label{eq:cal}\end{equation}
+Trong đó \(z_i=\operatorname{logit}(p_i)\), prior lấy từ phần train tương ứng. Phép biến đổi tăng đơn điệu nên không thay thứ hạng trong một fold. Dịch khác nhau giữa các fold có thể thay pooled AUC. Thuật toán Brent tìm nghiệm mà không dùng nhãn validation để xác định độ dịch. Tuy nhiên mục tiêu trung bình này là một giả định về prior và chưa bảo đảm calibration ở mọi khoảng xác suất.
+
+\begin{figure}[H]\centering\includegraphics[width=\columnwidth]{figures/06_calibration_mean.pdf}\caption{Trung bình xác suất theo fold trên cùng OOF MLP v2 tái lập. Reliability diagram nằm trong phụ lục. Độ dịch không được chọn bằng nhãn validation.}\label{fig:cal}\end{figure}
+Trong cùng OOF tái lập, dịch logit giữ Mean Fold AUC 0,950254, tăng pooled AUC từ 0,950020 lên 0,950183, giảm LogLoss từ 0,044673 xuống 0,044497. Đây là bằng chứng trực tiếp cho phép hậu xử lý cụ thể. Kết quả không tách tác động của DCNv2 và FE v2 trong các phiên bản lịch sử.

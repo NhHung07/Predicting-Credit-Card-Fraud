@@ -1,0 +1,159 @@
+\documentclass[9pt, conference, a4paper, compsocconf]{IEEEtran}
+\usepackage{amsmath,amsxtra,amssymb,amsthm,latexsym,amscd,amsfonts}
+\usepackage{fontspec}
+\IfFileExists{fonts/times.ttf}{%
+  \setmainfont[Path=fonts/,BoldFont=timesbd.ttf,ItalicFont=timesi.ttf,BoldItalicFont=timesbi.ttf]{times.ttf}
+}{%
+  \setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
+}
+\usepackage[top=2.7cm, bottom = 5.4cm, left=2.72cm, right = 2.85cm]{geometry}
+\headsep = 0.7cm
+\headheight = 1.0cm 
+\footskip = 1.0cm
+\voffset = -0.74 cm 
+%%%%
+\usepackage{balance}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\usepackage{cite}
+
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}   
+\usepackage{tabularx}  
+\usepackage{xcolor}
+\usepackage{amsmath,amsxtra,amssymb,amsthm,latexsym,amscd,amsfonts}
+\usepackage{pgfplots}
+\usepackage{multirow}
+\usepackage{subcaption}
+\pgfplotsset{compat=1.17} 
+
+\usepackage{tikz}
+\usetikzlibrary{positioning}  
+\usetikzlibrary{arrows.meta}  
+\usetikzlibrary{shapes}      
+\usetikzlibrary{calc}      
+\usetikzlibrary{fit}          
+\usepackage[english]{babel} %Figure ... English (có thể bỏ đi nếu bài viết tiếng Việt)
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+%\renewcommand{\chaptermark}[1]{\markboth{\MakeUppercase{#1}}{}}
+\renewcommand{\sectionmark}[1]{\markright{\MakeUppercase{#1}}{}}
+\renewcommand{\headrulewidth}{0pt}
+\usepackage{graphicx}
+\usepackage{array}
+
+\usepackage{caption}
+\captionsetup{
+  font={footnotesize}, 
+  justification=centering,
+  singlelinecheck=false
+}
+
+
+\makeatletter
+\def\ps@IEEEtitlepagestyle{%
+\def\@oddhead{\hfil \small{\textit{Hội thảo khoa học Quốc gia về Trí tuệ nhân tạo 2027 - phòng 208}\hfil}%
+	\def\@evenhead{\hfil\small{\textit{Hội thảo khoa học Quốc gia về Trí tuệ nhân tạo 2027 - phòng 208}\hfil}}%
+		\def\@oddfoot{\scriptsize \thepage \hfil }%
+		\def\@evenfoot{\scriptsize \hfil \thepage}
+	}
+}
+
+\def\@maketitle{%
+  \newpage
+  \null
+  \begin{center}%
+    {%
+      \fontsize{16}{18}\selectfont
+      \bfseries \@title \par
+    }%
+    \vskip 4em%
+    {%
+    \fontsize{9}{3.5}\selectfont
+      
+      \begin{tabular}[t]{c}%
+        \@author
+      \end{tabular}\par
+    }%
+  \end{center}%
+  \par
+}
+
+\renewenvironment{abstract}
+  {\normalfont
+   \if@twocolumn
+     \@IEEEabskeysecsize\bfseries\textit{\abstractname}: 
+   \else
+     \begin{center}\@IEEEabskeysecsize\textbf{\abstractname}\end{center}
+     \@IEEEabskeysecsize
+     \setlength{\parindent}{0pt}   % ← tắt thụt đầu dòng
+     \noindent
+   \fi}
+  {\par}
+
+\renewenvironment{abstract}
+  {\normalfont
+   \@IEEEabskeysecsize
+   \setlength{\parindent}{0pt}
+   \noindent
+   \if@twocolumn
+     \bfseries\textit{\abstractname}: 
+   \else
+     \begin{center}\textbf{\abstractname}\end{center}
+   \fi}
+  {\par}
+  
+\renewenvironment{IEEEkeywords}
+  {\normalfont
+   \@IEEEabskeysecsize
+   \vspace{0.3em}       
+   \setlength{\parindent}{0pt}
+   \noindent
+   {\bfseries\itshape \IEEEkeywordsname: }\ignorespaces}
+  {\par}
+
+\def\IEEEbibitemsep{1.5pt plus .5pt}
+
+\makeatother
+
+
+
+\makeatletter
+\AtBeginDocument{
+  \renewcommand{\abstractname}{Tóm tắt}
+}
+\renewcommand{\IEEEkeywordsname}{Từ khóa}
+\makeatother
+
+
+
+
+\usepackage{float}
+\usepackage[hyphens]{url}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\emergencystretch=1em
+\begin{document}
+\pagenumbering{gobble}
+\fontsize{9}{10}\selectfont
+\fancyhead[RE,LO]{\centering\small\textit{Hội thảo khoa học Quốc gia về Trí tuệ nhân tạo 2027 - phòng 208}}
+\renewcommand{\figurename}{Hình}\renewcommand{\tablename}{Bảng}\renewcommand{\refname}{Tài liệu tham khảo}
+\balance
+\input{sections/01_introduction.tex}
+\clearpage
+\input{sections/02_eda.tex}
+\clearpage
+\input{sections/03_protocol.tex}
+\clearpage
+\input{sections/04_features.tex}
+\clearpage
+\input{sections/05_neural.tex}
+\clearpage
+\input{sections/06_ensemble.tex}
+\clearpage
+\input{sections/07_meta.tex}
+\clearpage
+\input{sections/08_results.tex}
+\end{document}

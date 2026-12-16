@@ -1,0 +1,18 @@
+\subsection{Lựa chọn đặc trưng để phân tích sâu}
+Các biến được khảo sát đồng đều trước khi chọn trường hợp minh họa. Chúng tôi xét ba loại bằng chứng gồm quan hệ với nhãn, mức phụ thuộc của mô hình và vấn đề biểu diễn. Tỷ lệ fraud, Lift và khoảng tin cậy mô tả nhóm. Skewness, cardinality và tỷ lệ lặp mô tả phân phối. Permutation Importance đo mức suy giảm AUC khi xáo trộn một đầu vào của mô hình đã fit trên validation \cite{permutation}.
+\begin{equation} I_j= AUC_{\mathrm{val}}-\frac1R\sum_{r=1}^{R}AUC_{\mathrm{val},j,r}^{\mathrm{perm}}.\end{equation}
+Chúng tôi tái dựng một LightGBM riêng trên 24 biến gốc, dùng 250 cây, 15 lá, learning rate 0,04, L2 bằng 5, seed 42 và 4 luồng. Mỗi biến được xáo trộn năm lần trên mỗi validation fold. Đồ thị thể hiện trung bình các fold và độ lệch chuẩn giữa các fold, không phải khoảng tin cậy thống kê.
+\begin{figure}[H]\centering\includegraphics[width=\columnwidth]{figures/00_feature_screening.pdf}\caption{Mười đặc trưng có Permutation Importance cao nhất trên baseline bổ sung. Mức giảm ROC-AUC được tính trên validation nguyên tỷ lệ lớp. Kết quả đầy đủ 24 biến nằm trong phụ lục.}\label{fig:importance}\end{figure}
+\input{tables/selection_note.tex}
+Các biến tiền tệ được giữ thêm như trường hợp về phân phối lệch khi phù hợp với quy tắc sàng lọc. Một biến được phân tích để giải thích tiền xử lý không nhất thiết là biến dự báo mạnh nhất. Danh sách đầy đủ, số fold có importance dương và kết quả từng lần xáo trộn nằm trong phụ lục.
+
+\section{Thiết lập thực nghiệm}
+\subsection{Chia dữ liệu và tạo dự đoán ngoài mẫu}
+Tất cả so sánh dùng \texttt{folds.csv} chung, được tạo bằng Stratified 5-Fold, shuffle và seed 42. Mỗi fold có 139.992 mẫu, gồm 2.337 hoặc 2.338 fraud. Ghép theo ID và kiểm tra hash trước khi phân tích. Mỗi dòng nhận một dự đoán từ mô hình không fit trực tiếp trên dòng đó. Các phép chuẩn hóa được fit trong phần train tương ứng. TE dùng thêm inner fold để tránh sử dụng nhãn của chính dòng cần mã hóa.
+
+Các cấu hình dùng outer-validation cho Early Stopping và được lựa chọn sau nhiều lượt CV. Do đó kết quả là đánh giá trong quy trình lựa chọn mô hình đã thực hiện. Chúng tôi không gọi đây là ước lượng hoàn toàn độc lập của toàn bộ quá trình tìm kiếm. Cross-fit ở tầng meta cũng cần được phân biệt với Full Nested CV của cả pipeline.
+
+\subsection{Thước đo và hồ sơ bằng chứng}
+Với điểm \(s\), ROC-AUC có dạng \(P(s^+>s^-)+\tfrac12P(s^+=s^-)\). Mean Fold AUC là trung bình năm AUC tính riêng, còn pooled OOF AUC được tính một lần sau khi ghép toàn bộ dự đoán. Pooled AUC còn so sánh các mẫu thuộc những fold khác nhau. Bài sử dụng pooled AUC khi ghi OOF, và báo riêng Mean Fold khi cần phân tích độ ổn định.
+
+Average Precision (AP) bổ sung góc nhìn lớp thiểu số. LogLoss chỉ được tính cho đầu ra có ý nghĩa xác suất. Điểm sau chuẩn hóa thứ hạng không được diễn giải như xác suất đã hiệu chỉnh. Bảng kết quả riêng ghi nguồn, mã lượt chạy, cấu hình, OOF, mean fold, độ lệch chuẩn, AP, thời gian và trạng thái artifact. Kết quả lịch sử, tái lập và phân tích mới được phân biệt trong từng bảng.

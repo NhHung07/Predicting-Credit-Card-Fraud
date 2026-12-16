@@ -1,0 +1,37 @@
+\section{Kết quả và thảo luận}
+\subsection{Đánh giá trên kiểm thử ẩn}
+\begin{table}[H]\centering\caption{Hai bài Selected chính thức. OOF là số lịch sử.}\label{tab:kaggle}
+\begin{tabular}{lrrr}\toprule Mô hình & OOF & Public & Private\\\midrule LightGBM v10 &0,95098&0,95125&0,94820\\ Ensemble v4 &\textbf{0,95121}&\textbf{0,95131}&\textbf{0,94847}\\ Chênh lệch &+0,00023&+0,00006&+0,00027\\\bottomrule\end{tabular}\end{table}
+Ensemble v4 giữ thứ hạng cao hơn LightGBM v10 trên cả ba phép đánh giá. Private thấp hơn OOF lần lượt 0,00274 và 0,00278. Chênh lệch nhỏ giữa hai mô hình cần được đặt bên cạnh chi phí tính toán và độ bất định. Không có nhãn Private để tính khoảng tin cậy hoặc kiểm định cặp. Khác biệt Public--Private có thể liên quan đến biến thiên mẫu và phân phối, chưa đủ để quy nguyên nhân cho một kỹ thuật cụ thể.
+
+Theo hồ sơ Selected, \texttt{ens\_c\_v4.csv} được mô tả là Non-Neg Hybrid BCE với 25 mô hình. Các artifact gốc tạo bài nộp chưa được đối chiếu đầy đủ với mảng tái lập. Trọng số lịch sử 76,95/23,05\% được ghi nhận từ báo cáo nhóm, còn trọng số tái lập được lưu riêng trong phụ lục. Điểm Kaggle thuộc bài lịch sử, không gán cho mảng dự đoán tái lập.
+
+\subsection{Ngưỡng cảnh báo và phạm vi ứng dụng}
+Hai bài nộp giữ điểm liên tục vì ROC-AUC đánh giá thứ hạng. Nhánh khảo sát ngưỡng của Minh tách tập calibration từ 15\% outer-train, chọn ngưỡng F1, F2, Precision ít nhất 80\% hoặc FPR không quá 1\%, rồi đánh giá trên outer-validation. Điều kiện trên calibration không bảo đảm tiếp tục đúng trên validation. Các mức 80\% và 1\% là điều kiện thử nghiệm, chưa phải yêu cầu ngân hàng.
+
+Thay ngưỡng trên cùng điểm dự đoán không thay AUC, nhưng ảnh hưởng số cảnh báo và recall. Vì fraud hiếm, ngay cả FPR nhỏ cũng có thể tạo nhiều cảnh báo nhầm. Nhánh này đánh giá điểm vận hành, còn Weighted/Focal Loss thay đổi quá trình huấn luyện và có thể thay AUC. Báo cáo tách hai tác động khi diễn giải kết quả.
+
+\subsection{Giới hạn và hướng cải thiện}
+\textit{Dữ liệu.} Đặc điểm dữ liệu cuộc thi chưa đại diện đầy đủ cho dòng giao dịch ngân hàng, nhãn trễ và quyết định kiểm tra. Dữ liệu thiếu định danh khách hàng hoặc dấu thời gian đầy đủ cho một số thiết kế kiểm định theo nhóm/thời gian. Mô hình có thể khai thác cấu trúc riêng của tập cuộc thi.
+
+\textit{Thực nghiệm.} Các phiên bản thay đổi nhiều yếu tố đồng thời. Early Stopping, lựa chọn FE và chiến lược tổ hợp dùng lại folds tạo nguy cơ lạc quan khi chọn cấu hình. Cross-fit meta trên OOF cố định không loại bỏ mọi phụ thuộc giữa các tầng. Cần Full Nested CV nếu mục tiêu là ước lượng độc lập toàn pipeline.
+
+\textit{Tái lập.} Các mạng nơ-ron cho thấy khác biệt giữa các lượt chạy. Một số kết quả chỉ có trong bảng lịch sử. Trọng số gốc và dự đoán gốc của bài Selected cần được lưu đầy đủ. XGBoost v6 ghi best iteration nhưng gọi native predict không giới hạn iteration range, nên số điểm hiện có phải được hiểu theo hành vi code đã chạy. Sửa cách dự đoán sẽ tạo một thí nghiệm mới.
+
+\textit{Triển khai.} Chưa đo độ trễ suy luận và chi phí xử lý cảnh báo. Hướng tiếp theo là ablation giữ cố định kiến trúc cho Label Smoothing, tối giản tổ hợp, kiểm tra ổn định theo seed, đánh giá Precision@K và chi phí nghiệp vụ. Các phân tích độ bất định từ OOF cố định cần được hiểu có điều kiện trên những mô hình đã huấn luyện.
+
+\section{Kết luận}
+Đối với RQ1, các pipeline Digit-TE và GLM-Residual Boosting đạt điểm cao hơn baseline gốc trong những cấu hình đã thử. Đối với RQ2, Neural View, Numerical Embedding và thay đổi kiến trúc đưa mạng nơ-ron tới mức gần mô hình cây mạnh nhất. Đối chứng cùng OOF cho thấy dịch logit có thể cải thiện pooled AUC mà giữ nguyên Mean Fold AUC. Đối với RQ3, Hybrid Ensemble đạt Private AUC 0,94847, cao hơn LightGBM v10 0,00027, đi kèm chi phí tái lập lớn hơn. Kết quả hỗ trợ tiếp tục nghiên cứu biểu diễn và đa dạng dự đoán, với đối chứng độc lập và đánh giá vận hành đầy đủ hơn.
+
+\section*{Đóng góp và cảm tạ}
+Trần Nhật Hưng phụ trách LightGBM, Cao Anh Minh phụ trách XGBoost, Phạm Hồng Nam phụ trách CatBoost. Cả nhóm phối hợp EDA, FE, mô hình bổ trợ, Ensemble và báo cáo. Nhóm cảm ơn TS. Lê Đức Trọng đã hướng dẫn học phần.
+
+\begin{thebibliography}{9}
+\bibitem{dalpozzolo} A. Dal Pozzolo et al., ``Credit Card Fraud Detection: A Realistic Modeling and a Novel Learning Strategy,'' \textit{IEEE Trans. Neural Netw. Learn. Syst.}, vol. 29, no. 8, pp. 3784--3797, 2018.
+\bibitem{gorishniy} Y. Gorishniy, I. Rubachev, and A. Babenko, ``On Embeddings for Numerical Features in Tabular Deep Learning,'' \textit{NeurIPS}, vol. 35, 2022.
+\bibitem{dcn} R. Wang et al., ``DCN V2: Improved Deep \& Cross Network and Practical Lessons for Web-scale Learning to Rank Systems,'' \textit{WWW}, 2021.
+\bibitem{realmlp} D. Holzmüller, L. Grinsztajn, and I. Steinwart, ``Better by Default: Strong Pre-Tuned MLPs and Boosted Trees on Tabular Data,'' \textit{NeurIPS}, vol. 37, 2024.
+\bibitem{caruana} R. Caruana, A. Niculescu-Mizil, G. Crew, and A. Ksikes, ``Ensemble Selection from Libraries of Models,'' \textit{ICML}, 2004.
+\bibitem{permutation} Scikit-learn, ``Permutation feature importance,'' \url{https://scikit-learn.org/stable/modules/permutation_importance.html}, truy cập 16/12/2026.
+\bibitem{repo} Nhóm No Mercy, ``Predicting Credit Card Fraud,'' mã nguồn và báo cáo, commit b8bba03, 2026. \url{https://github.com/NhHung07/Predicting-Credit-Card-Fraud}.
+\end{thebibliography}

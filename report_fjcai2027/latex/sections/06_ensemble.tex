@@ -1,0 +1,23 @@
+\section{Tổ hợp mô hình}
+\subsection{Đa dạng dự đoán và tiến trình tổ hợp}
+Đầu vào tầng tổ hợp là ma trận \(P\in\mathbb R^{N\times25}\). Mỗi cột là điểm OOF của một ứng viên. Dự đoán test tương ứng tạo ma trận cho suy luận. Các mô hình thành phần kế thừa những bộ FE khác nhau, còn tầng meta sử dụng dự đoán của chúng. Điều này cho phép kết hợp cả mô hình độc lập, cây khởi tạo GLM và mạng nơ-ron.
+\begin{figure}[H]\centering\includegraphics[width=\columnwidth]{figures/07_diversity_grouped.pdf}\caption{Trung bình tương quan thứ hạng Spearman theo họ trên 25 ứng viên tái lập. Đường chéo bỏ cặp mô hình trùng chính nó, trừ TabM chỉ có một ứng viên. Thang màu từ 0,89 tới 1. Ma trận 25 mô hình nằm trong phụ lục.}\label{fig:div}\end{figure}
+Ensemble v1 kết hợp LightGBM v2, XGBoost v1 và CatBoost v1 bằng Rank Average. Khi mở rộng thư viện sang các họ khác, sự khác biệt thang điểm dẫn tới chuẩn hóa Within-Fold Probit-Rank. Ensemble v2 dùng lựa chọn tham lam kiểu Caruana \cite{caruana}, còn v3 Balanced giữ sáu mô hình để cân bằng nguồn dự đoán. V4 khảo sát nhiều phương pháp học trọng số trên 25 ứng viên.
+
+\begin{table}[H]\centering\caption{Tiến trình Ensemble theo kết quả lịch sử.}\label{tab:ens}
+\begin{tabular}{llr}\toprule Phiên bản & Phương pháp & OOF AUC\\\midrule
+v1 & Rank Average, 3 cây &0,94732\\
+v2 & Probit-Rank, 10 ứng viên &0,95104\\
+v3 Balanced & Blend 6 mô hình &0,95104\\
+v4 Balanced & Cân bằng theo họ &0,95118\\
+v4 Hybrid & Hybrid BCE, 25 ứng viên &\textbf{0,95121}\\\bottomrule\end{tabular}\end{table}
+Các bước này mô tả trình tự phát triển phương pháp. GBDT, Deep Learning và Ensemble có những giai đoạn được thử nghiệm song song, do đó không khẳng định toàn bộ mạng nơ-ron chỉ được phát triển sau LightGBM v10.
+
+\subsection{Biểu diễn dự đoán ở tầng meta}
+Probit-Rank chuẩn hóa thứ hạng trong từng fold
+\begin{equation} Z_{ij}^{r}=\Phi^{-1}\left(\frac{\operatorname{rank}_f(p_{ij})}{N_f+1}\right).\end{equation}
+Logit được tính sau clipping xác suất vào \([10^{-6},1-10^{-6}]\), sau đó StandardScaler được fit trên meta-train. Giá trị chuẩn hóa được chặn trong \([-4,5;4,5]\). Hai biểu diễn được ghép
+\begin{equation}H=0,7Z^r+0,3Z^l.\label{eq:hybrid}\end{equation}
+Rank giữ thứ tự và giảm phụ thuộc thang xác suất. Logit bổ sung thông tin khoảng cách điểm. Tỷ lệ 70/30 là cấu hình đã được thử, chưa được chứng minh tối ưu trên toàn bộ không gian tỷ lệ.
+
+Mô hình meta dùng \(q_i=\sigma(aH_iw+b)\). Hệ số \(a\) điều chỉnh scale, \(b\) là intercept, \(w\) phân bổ vai trò các ứng viên. GLM có thể nhận trọng số 0 nhưng vẫn đóng góp gián tiếp qua điểm khởi tạo của một số cây. Vì vậy, trọng số trực tiếp 0 không có nghĩa vai trò GLM biến mất khỏi pipeline.

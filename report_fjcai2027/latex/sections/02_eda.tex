@@ -1,0 +1,18 @@
+\subsection{Tín hiệu rủi ro theo nhóm}
+\begin{figure}[H]\centering\includegraphics[width=\columnwidth]{figures/01_risk_signals.pdf}
+\caption{Phân bố nhãn và quan hệ đơn biến với fraud. Tỷ lệ theo CVV và phương thức xác thực có khoảng tin cậy Wilson 95\%. Lift so sánh tỷ lệ có cờ với tỷ lệ nền. Nguồn là dữ liệu train, không phải dự đoán mô hình.}\label{fig:risk}\end{figure}
+Tỷ lệ fraud theo số lần nhập lại CVV tăng từ 0,93\% ở mức 0 lần (642.088 mẫu) lên 8,75\% ở mức 1 lần (55.942 mẫu), và 41,73\% ở mức 2 lần (1.905 mẫu). Mức 3 lần có 9 fraud trên 25 mẫu, tương ứng 36,00\%. Cỡ mẫu cuối quá nhỏ để kết luận rủi ro giảm khi số lần thử tăng. Khoảng tin cậy trên Hình~\ref{fig:risk} thể hiện độ bất định này.
+
+Phương thức không xác thực có 4.322 fraud trên 67.060 mẫu, tỷ lệ 6,44\%, trong khi Biometric có 468 trên 93.666 mẫu, tỷ lệ 0,50\%. Đây là liên hệ quan sát, chưa chứng minh thay đổi phương thức xác thực sẽ gây thay đổi rủi ro tương ứng. Các cờ vị trí, địa chỉ và hành vi cũng có thể chia dữ liệu thành những phân khúc khác biệt.
+
+Từ các quan sát trên, chúng tôi xem xét đặc trưng nhóm và tương tác. Tỷ lệ của nhóm nhỏ cần được làm trơn. Các cặp như phương thức xác thực và loại cửa hàng được xem là giả thuyết đặc trưng để kiểm chứng trên CV. Tính hữu ích của một cặp không được suy ra chỉ từ ý nghĩa nghiệp vụ của tên biến.
+
+\subsection{Phân phối và cấu trúc biến số}
+\begin{figure}[H]\centering\includegraphics[width=\columnwidth]{figures/02_distributions.pdf}
+\caption{Phân phối có điều kiện theo nhãn. Hai biến tiền tệ được vẽ trên thang log1p. Mật độ mỗi lớp được chuẩn hóa riêng, do đó chiều cao không biểu diễn số lượng giao dịch của lớp.}\label{fig:dist}\end{figure}
+Skewness của \texttt{amount\_usd} là 7,002 và của \texttt{account\_balance\_usd} là 14,436. Đuôi phải dài tạo động lực thử log1p hoặc QuantileTransformer cho mạng nơ-ron. Mô hình cây ít phụ thuộc chuẩn hóa thang đo hơn, nhưng vẫn cần kiểm tra các nhóm hiếm và tính ổn định của phân chia. Không tự động loại các giá trị lớn vì đó có thể là giao dịch hợp lệ hoặc chứa tín hiệu dự báo.
+
+Phân phối của velocity score và merchant risk score giữa hai lớp giúp khảo sát khả năng phân biệt. Mức chồng lấn cho thấy dự đoán cần kết hợp nhiều biến. Các giá trị số lặp lại tạo động lực thử nhóm chữ số và tần suất. Các biến đổi này phải được đánh giá thực nghiệm để tránh biến những chi tiết ngẫu nhiên của dữ liệu thành quy luật tổng quát.
+
+\subsection{Tương quan và giới hạn suy luận}
+Ma trận Spearman và thống kê chi tiết của toàn bộ 24 biến được lưu trong phụ lục. Tương quan đơn biến thấp có thể cùng tồn tại với quan hệ phi tuyến hoặc tương tác. Tương quan giữa hai đầu vào còn giúp diễn giải trường hợp chúng thay thế thông tin của nhau. Phân tích này là mô tả khám phá, không phải kiểm định nhân quả và cũng không quyết định loại biến khỏi mô hình cuối.

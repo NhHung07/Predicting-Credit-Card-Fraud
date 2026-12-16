@@ -1,0 +1,25 @@
+\section{Biểu diễn đặc trưng và mô hình cây}
+\subsection{Digit Keys và Target Encoding}
+FE v1 tạo key từ sáu biến thực. Với 125,67, các nhóm có thể gồm phần nguyên 125, phần thập phân 67, khoảng phần nguyên 120--129 và tiền tố chữ số 12. Các key cung cấp những cách gom nhóm khác nhau cho cùng giá trị. Key exact dựa trên làm tròn hai chữ số. Mã số do factorize chỉ định danh nhóm, không mang ý nghĩa thứ tự hay rủi ro.
+Với nhóm \(c\), tỷ lệ fraud được làm trơn bằng
+\begin{equation} TE(c)=\frac{n_c^++m\mu}{n_c+m}.\label{eq:te}\end{equation}
+Trong đó \(\mu\) được tính trên phần train dùng lập thống kê. FE v1 dùng \(m=15\), inner 5-fold để mã hóa outer-train. Outer-validation và test nhận mapping từ toàn bộ outer-train. Nhóm chưa xuất hiện nhận prior. Sau clipping, TE được đổi sang logit. Frequency Encoding \(\log(1+n_c)\) bổ sung độ phổ biến cho một số key. Tạo key không cần nhãn, trong khi lập mapping TE sử dụng nhãn và phải tuân thủ phạm vi train.
+
+\subsection{FE v2 và hai cách biểu diễn}
+FE v2 kết hợp bậc độ lớn với phần định trị trong sig1/2/3, thêm nhóm div5 và div50, log1p, tích, tỷ lệ và sin/cos giờ giao dịch. Sáu cặp biến--nhóm tạo 18 đặc trưng tương đối gồm hiệu với mean nhóm, z-score và tỷ lệ với median nhóm. Các thống kê nhóm được tính từ outer-train. Một ví dụ là số tiền giao dịch so với phân phối số tiền trong cùng loại cửa hàng.
+
+TE v2 dùng inner 10-fold, luân phiên ba seed 123--125 giữa các cột. Mỗi cột dùng một bộ split, không lấy trung bình ba encoding. Có 33 cặp và 8 bộ ba được định nghĩa trong code. Smoothing bằng 15 cho đơn biến/cặp và 25 cho bộ ba. GBDT View có 254 cột, Neural View có 213 cột do bỏ 41 TE cặp/bộ ba. Đây là lựa chọn thiết kế để dành việc học tương tác cho mạng và tạo biểu diễn khác biệt. Tác động riêng cần ablation.
+
+\subsection{Hybrid và GLM khởi tạo cây}
+\begin{figure}[H]\centering\includegraphics[width=\columnwidth]{figures/04_feature_pipeline.pdf}\caption{Các khối đặc trưng trong Hybrid và điểm khởi tạo GLM. Hybrid giữ nhiều biểu diễn của cùng đầu vào.}\end{figure}
+Hybrid dùng 69 cột base v2, 123 TE và 8 frequency v1, cùng 18 group-relative, 157 TE và 10 frequency v2, tổng 385 cột. Nó giữ đồng thời một số encoding có cùng nội dung gần nhau. GLM v1 cung cấp logit khởi tạo, các cây tối ưu BCE tiếp từ điểm này
+\begin{equation}\hat p(x)=\sigma\left(F_{\mathrm{GLM1}}(x)+\sum_{t=1}^{T}\eta f_t(X_{\mathrm{Hybrid}})\right).\end{equation}
+LightGBM dùng init\_score, XGBoost dùng base\_margin, CatBoost dùng baseline. LightGBM v10 dùng 6 lá, learning rate 0,015, feature fraction 0,25, min child samples 80, L1 bằng 0,5, L2 bằng 5, max bin 511, hai seed 42/2026, tối đa 5.000 vòng và dừng sớm sau 150 vòng. Điểm cây hai seed được trung bình trên thang logit, cộng GLM, áp sigmoid, rồi tổng hợp test qua năm fold.
+
+\begin{table}[H]\centering\caption{OOF AUC lịch sử của ba họ GBDT. Cột v1/Hybrid dùng GLM v1, cột v2 dùng GLM v2.}\label{tab:gbdt}
+\begin{tabular}{lrrr}\toprule Họ & FE v1 & FE v2 & Hybrid\\\midrule LightGBM &0,95084&0,95062&\textbf{0,95098}\\ XGBoost &0,95073&0,95057&\textbf{0,95091}\\ CatBoost &\textbf{0,95062}&0,95028&0,95058\\\bottomrule\end{tabular}\end{table}
+LightGBM và XGBoost đạt điểm cao nhất trong từng họ ở cột Hybrid. CatBoost phục hồi so với FE v2 nhưng vẫn dưới v2 của họ CatBoost trên FE v1. Do thay đổi đồng thời FE, GLM và tham số cây, bảng đo hiệu quả cấu hình tổng thể. Giả thuyết GLM v2 làm giảm khả năng cải thiện phần dư chưa được cô lập bằng đối chứng.
+
+\subsection{Baseline và thử nghiệm mất cân bằng}
+Baseline trên nhánh Minh đạt 0,927386 với Linear Regression, 0,941903 với Logistic Regression, 0,941695 với Linear SVM. Artifact local LightGBM/XGBoost đạt 0,944943/0,945983, còn CatBoost v1 lịch sử đạt 0,94665. XGBoost v1 lịch sử 0,94697 là lượt khác. Các điểm mô tả pipeline có xử lý danh mục và tham số riêng, không phải so sánh thuật toán trong mọi điều kiện.
+Trong suite MLP mất cân bằng của Minh, BCE đạt 0,948602, weighted BCE với trọng số thực khoảng 58,88 đạt 0,938417, trọng số 20 đạt 0,938333, focal với gamma 2 và alpha dương 0,75 đạt 0,946125. Các cấu hình loss này giữ cùng kiến trúc và lịch huấn luyện. Undersampling 1:5/1:10 và SMOTE tự cài đạt 0,939515/0,946365/0,928718, nhưng còn thay epoch hoặc batch. Kết quả không hỗ trợ giả định tăng trọng số luôn cải thiện AUC.

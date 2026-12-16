@@ -1,0 +1,8 @@
+/.build/
+/fonts/
+*.aux
+*.log
+*.out
+*.xdv
+*.synctex.gz
+/main.pdf

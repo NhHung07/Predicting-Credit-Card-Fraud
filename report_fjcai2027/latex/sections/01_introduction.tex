@@ -1,0 +1,28 @@
+\title{Phát hiện gian lận thẻ tín dụng thông qua biểu diễn đặc trưng và tổ hợp mô hình học máy trên dữ liệu bảng}
+\author{Trần Nhật Hưng, Cao Anh Minh, Phạm Hồng Nam\\[0.6em]
+Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội\\Nhóm No Mercy, học phần Học máy INT3405E}
+\maketitle
+\begin{abstract}
+Nghiên cứu trình bày quá trình xây dựng hệ thống dự đoán gian lận trên dữ liệu Kaggle Playground Series S6E11, gồm 699.960 giao dịch huấn luyện và tỷ lệ lớp dương 1,67\%. Chúng tôi khảo sát các đặc trưng rủi ro, phân phối biến số và độ quan trọng trên validation để xác định những trường hợp cần phân tích sâu. Quy trình phát triển gồm Target Encoding theo nhóm chữ số, đặc trưng tương đối theo nhóm, mô hình cây khởi tạo từ hồi quy logistic, và mạng nơ-ron cho dữ liệu bảng. Phân tích ngoài mẫu phân biệt chất lượng xếp hạng trong từng fold với chất lượng khi gộp dự đoán, đồng thời đánh giá riêng phép dịch logit trên cùng bộ dự đoán MLP. Cuối cùng, tổ hợp Hybrid BCE kết hợp thông tin thứ hạng và logit của 25 ứng viên. Theo kết quả lịch sử, LightGBM v10 đạt OOF ROC-AUC 0,95098 và tổ hợp đạt 0,95121. Hai bài nộp chính thức đạt Private ROC-AUC lần lượt 0,94820 và 0,94847. Các phân tích tái lập được báo cáo riêng để làm rõ chi phí tính toán, độ ổn định và giới hạn của bằng chứng thực nghiệm.
+\end{abstract}
+\begin{IEEEkeywords}Phát hiện gian lận, dữ liệu bảng, Target Encoding, mạng nơ-ron, Ensemble Learning.\end{IEEEkeywords}
+
+\section{Giới thiệu}
+Phát hiện gian lận đòi hỏi xếp hạng các giao dịch theo mức rủi ro để hỗ trợ kiểm tra và xử lý. Với dữ liệu mất cân bằng, số lượng giao dịch hợp lệ lớn khiến Accuracy có thể cao ngay cả khi bỏ sót toàn bộ fraud. Các nghiên cứu về hệ thống thực tế nhấn mạnh vai trò của điều kiện vận hành, thông tin giám sát và thước đo phù hợp \cite{dalpozzolo}. Trong cuộc thi này, tiêu chí xếp hạng là ROC-AUC trên điểm dự đoán liên tục.
+
+Gradient Boosting và mạng nơ-ron tiếp cận dữ liệu bảng bằng những cơ chế khác nhau. Cây học các vùng phân chia theo ngưỡng. Mạng nơ-ron học tổ hợp phi tuyến của các biến và embedding. Numerical Embedding được nghiên cứu để cải thiện biểu diễn biến số \cite{gorishniy}. DCNv2 bổ sung cơ chế học tương tác \cite{dcn}, còn RealMLP nghiên cứu các cấu hình MLP mặc định mạnh trên dữ liệu bảng \cite{realmlp}. Tổ hợp nhiều thuật toán và cấu hình có thể khai thác sự đa dạng của thư viện mô hình \cite{caruana}.
+
+Nghiên cứu đặt ba câu hỏi. (RQ1) Biểu diễn đặc trưng có liên hệ thế nào với hiệu năng của mô hình tuyến tính và cây? (RQ2) Những thay đổi kiến trúc và hiệu chỉnh xác suất ảnh hưởng thế nào tới MLP? (RQ3) Tổ hợp đa họ có duy trì lợi thế trên CV và kiểm thử ẩn, với chi phí tính toán ra sao? Chúng tôi trả lời bằng kết quả lịch sử, phép tái lập và đối chứng bổ sung có nguồn tách biệt.
+
+\section{Phân tích khám phá dữ liệu}
+\subsection{Phạm vi và chất lượng dữ liệu}
+Mỗi mẫu gồm 24 đặc trưng, một mã giao dịch và nhãn \texttt{is\_fraud}. Tập train có 699.960 mẫu, test có 299.984 mẫu. Có 13 biến số, 5 biến phân loại và 6 cờ Boolean. Biến số bao gồm biến liên tục, biến đếm và biến thời gian chu kỳ. Không phát hiện giá trị thiếu trong hai tệp, hoặc dòng train trùng hoàn toàn theo 24 đặc trưng. Kết quả này không loại trừ quan hệ phụ thuộc giữa những giao dịch có đặc điểm gần nhau.
+
+\begin{table}[H]\centering\caption{Tổng quan dữ liệu đã kiểm tra trực tiếp.}\label{tab:data}
+\begin{tabularx}{\columnwidth}{Xr}\toprule Thuộc tính & Giá trị\\\midrule
+Train / Test & 699.960 / 299.984\\
+Fraud / Non-fraud trên train & 11.689 / 688.271\\
+Tỷ lệ fraud & 1,670\%\\
+Số đặc trưng Numeric / Categorical / Boolean & 13 / 5 / 6\\
+Thiếu trên Train / Test & 0 / 0\\\bottomrule\end{tabularx}\end{table}
+Một bộ phân loại luôn trả về lớp hợp lệ có Accuracy 98,33\%. Tỷ lệ này dẫn tới việc chọn thước đo xếp hạng, duy trì tỷ lệ lớp khi chia fold và khảo sát thêm chi phí cảnh báo. Tệp kiểm thử không có nhãn, vì vậy mọi phân tích fraud rate trong bài đều dùng train.

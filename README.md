@@ -18,8 +18,11 @@ Bài tập lớn môn **Học máy**. Nhóm tham gia cuộc thi Kaggle
 | B | _Cao Anh Minh_ | `b-minh` | 
 | C | _Phạm Hồng Nam_ | `c-nam` |
 
-> Lộ trình: [`shared/timeline.md`](shared/timeline.md)
-> Hướng dẫn dùng Kaggle: [`shared/kaggle_guide.md`](shared/kaggle_guide.md)
+- **Lộ trình:** [`shared/timeline.md`](shared/timeline.md)
+- **Hướng dẫn dùng Kaggle:** [`shared/kaggle_guide.md`](shared/kaggle_guide.md)
+- **Phân tích khám phá (EDA):** [`shared/eda.ipynb`](shared/eda.ipynb)
+- **Nhật ký thực nghiệm:** [`results/results.csv`](results/results.csv)
+- **Báo cáo tổng kết (IEEE PDF / LaTeX):** [`report/report.pdf`](report/report.pdf) | [`report/report.tex`](report/report.tex)
 
 ## Cấu trúc thư mục
 
@@ -30,6 +33,7 @@ Predicting-Credit-Card-Fraud/
 │   └── results.csv      # (commit) nhật ký MỌI thí nghiệm của cả nhóm
 ├── requirements.txt     # thư viện (pip)
 ├── environment.yml      # môi trường conda
+├── report/              # báo cáo cuối kỳ (report.pdf, report.tex, figures/)
 ├── data/                # (không commit) train.csv, test.csv, sample_submission.csv, folds.csv
 ├── shared/              # dùng chung cả nhóm
 │   ├── eda.ipynb        #   EDA
@@ -111,19 +115,28 @@ Gợi ý tiền tố commit: `feat:` (thêm chức năng), `exp:` (thí nghiệm
 
 ## Kết quả
 
-| exp_id | Mô tả & Họ thuật toán | CV AUC | Public LB | Trạng thái |
-|---|---|---|---|---|
-| `lgbm_a_v1` | LightGBM Baseline (24 raw features, 5-fold Stratified) **[ML]** | **0.94544** ± 0.00321 | **0.94568** | Baseline |
-| `lgbm_a_v2` | LightGBM v2 Tuned (`num_leaves=31`, `colsample=0.7`, `lr=0.04`) **[ML]** | **0.94647** ± 0.00311 | **0.94654** | Giai đoạn 2 |
-| `cat_c_v1` | CatBoost Tuned (`depth=4`, `l2_reg=3.0`, `lr=0.06`) **[ML]** | **0.94665** ± 0.00283 | **0.94736** | Giai đoạn 2 |
-| `xgb_b_v1` | XGBoost Tuned GPU (`max_depth=4`, `colsample=0.8`, `mcw=20`) **[ML]** | **0.94697** ± 0.00301 | **0.94759** | Giai đoạn 2 |
-| `mlp_c_v1` | PyTorch Tabular MLP (Entity Embeddings + BatchNorm + SiLU) **[DL]** | **0.94167** ± 0.00359 | **0.94326** | Giai đoạn 2 |
-| `ens_c_v1` | Ensemble Rank Average nội bộ v1 (LGBM v2 + XGB v1 + CatBoost v1) **[ML]** | **0.94732** ± 0.00280 | **0.94760** | Ensemble v1 |
-| `glm_c_v1` | Digit-TE Logistic GLM (Inner-Fold TE Logits + QuantileTransformer) **[ML]** | **0.94981** ± 0.00323 | **0.94984** | Nâng cấp Digit-TE |
-| `lgbm_a_v4` | Standalone Shallow LightGBM Digit-TE (`num_leaves=6`, `colsample=0.4`) **[ML]** | **0.95022** ± 0.00339 | **0.95089** | Nâng cấp Digit-TE |
-| `mlp_c_v2` | **PyTorch Wide&Deep Periodic TabResNet** (Periodic + Entity Embeddings) **[DL]** | **0.95021** ± 0.00316 | **0.95052** | **Best Deep Learning** |
-| `cat_c_v2` | GLM-Boosted CatBoost Digit-TE (`depth=3`, `lr=0.04`) **[ML]** | **0.95062** ± 0.00307 | **0.95064** | Nâng cấp Digit-TE |
-| `lgbm_a_v3` | GLM-Boosted Shallow LightGBM Digit-TE (`num_leaves=4`, `lr=0.02`) **[ML]** | **0.95084** ± 0.00310 | **0.95094** | **Best OOF Single** |
-| `xgb_b_v2` | 🛡️ **GLM-Boosted Shallow XGBoost GPU Digit-TE** (`max_depth=3`, `lr=0.02`) **[ML]** | **0.95073** ± 0.00311 | **0.95110** | **Bài nộp chính #2 (Best Single LB)** |
-| `ens_c_v2` | Ensemble Hill-Climb Probit-Rank (Nested-CV 10 Pure ML+DL Models) **[ML+DL]** | **0.95104** ± 0.00316 | **0.95121** | Ensemble v2 |
-| `ens_c_v3_balanced` | 🏆 **Ensemble Balanced Probit 6 Models (LGBM v3/v4 + XGB v2/v3 + CatBoost v2 + TabResNet DL)** **[ML+DL]** | **0.95104** ± 0.00314 | **0.95123** | **Bài nộp chính #1 (Best Pure ML+DL)** |
+| exp_id | Mô tả & Họ thuật toán | CV AUC | Public LB | Private LB | Trạng thái |
+|---|---|---|---|---|---|
+| `lgbm_a_v1` | LightGBM Baseline (24 raw features, 5-fold Stratified) **[ML]** | **0.94544** ± 0.00321 | **0.94568** | **0.94258** | Baseline |
+| `lgbm_a_v2` | LightGBM v2 Tuned (`num_leaves=31`, `colsample=0.7`, `lr=0.04`) **[ML]** | **0.94647** ± 0.00311 | **0.94654** | **0.94315** | Giai đoạn 2 |
+| `cat_c_v1` | CatBoost Tuned (`depth=4`, `l2_reg=3.0`, `lr=0.06`) **[ML]** | **0.94665** ± 0.00283 | **0.94736** | **0.94382** | Giai đoạn 2 |
+| `xgb_b_v1` | XGBoost Tuned GPU (`max_depth=4`, `colsample=0.8`, `mcw=20`) **[ML]** | **0.94697** ± 0.00301 | **0.94759** | **0.94398** | Giai đoạn 2 |
+| `mlp_c_v1` | PyTorch Tabular MLP (Entity Embeddings + BatchNorm + SiLU) **[DL]** | **0.94167** ± 0.00359 | **0.94326** | **0.93807** | Giai đoạn 2 |
+| `ens_c_v1` | Ensemble Rank Average nội bộ v1 (LGBM v2 + XGB v1 + CatBoost v1) **[ML]** | **0.94732** ± 0.00280 | **0.94760** | **0.94407** | Ensemble v1 |
+| `glm_c_v1` | Digit-TE Logistic GLM (Inner-Fold TE Logits + QuantileTransformer) **[ML]** | **0.94981** ± 0.00323 | **0.94984** | **0.94682** | Nâng cấp Digit-TE |
+| `lgbm_a_v4` | Standalone Shallow LightGBM Digit-TE (`num_leaves=6`, `colsample=0.4`) **[ML]** | **0.95022** ± 0.00339 | **0.95089** | **0.94759** | Nâng cấp Digit-TE |
+| `mlp_c_v2` | PyTorch Wide&Deep Periodic TabResNet (Periodic + Entity Embeddings) **[DL]** | **0.95021** ± 0.00316 | **0.95052** | **0.94749** | Nâng cấp DL (v2) |
+| `cat_c_v2` | GLM-Boosted CatBoost Digit-TE (`depth=3`, `lr=0.04`) **[ML]** | **0.95062** ± 0.00307 | **0.95064** | **0.94771** | Nâng cấp Digit-TE |
+| `lgbm_a_v3` | GLM-Boosted Shallow LightGBM Digit-TE (`num_leaves=4`, `lr=0.02`) **[ML]** | **0.95084** ± 0.00310 | **0.95094** | **0.94803** | Best OOF vòng 3 |
+| `xgb_b_v2` | GLM-Boosted Shallow XGBoost GPU Digit-TE (`max_depth=3`, `lr=0.02`) **[ML]** | **0.95073** ± 0.00311 | **0.95110** | **0.94806** | Best LB vòng 3 |
+| `ens_c_v2` | Ensemble Hill-Climb Probit-Rank (Nested-CV 10 Pure ML+DL Models) **[ML+DL]** | **0.95104** ± 0.00316 | **0.95121** | **0.94810** | Ensemble v2 |
+| `ens_c_v3_balanced` | Ensemble Balanced Probit 6 Models (LGBM v3/v4 + XGB v2/v3 + CatBoost v2 + TabResNet DL) **[ML+DL]** | **0.95104** ± 0.00314 | **0.95123** | **0.94814** | Ensemble v3 |
+| `glm_c_v2` / `glm_c_v3` | Spline + Hybrid Digit-TE GLM (`fe_v2` / `fe_v1+v2`) **[ML]** | **0.95011** ± 0.00314 | — | — | Nâng cấp Linear |
+| `mlp_c_v3` | Multi-Seed DCNv2 CrossNet + Periodic TabResNet + Prior-Shift Calibration **[DL]** | **0.95019** ± 0.00338 | — | — | Nâng cấp DL |
+| `realmlp_c_v1` / `tabm_c_v1` / `mlp_plr_c_v1` | Colab T4 PyTabKit DL Suite (`RealMLP` / `TabM-mini k=24` / `MLP-PLR`) **[DL]** | **0.95003** / **0.94992** / **0.94978** | — | — | Colab DL Diversity |
+| `realmlp_c_v2` | 🔥 **Colab T4 Wide Mish RealMLP v2** (`[384,384,384]`, `use_ls=False`, PLR 24×6, 2 seeds) **[DL]** | **0.95049** ± 0.00317 | **0.95057** | **0.94814** | **Best Deep Learning** |
+| `cat_c_v4` | Hybrid `fe_v1+fe_v2` GLM-v1 Residual CatBoost GPU (`depth=4`, `border=254`) **[ML]** | **0.95058** ± 0.00316 | — | — | Nâng cấp Hybrid |
+| `xgb_b_v6` | Hybrid `fe_v1+fe_v2` GLM-v1 Residual XGBoost GPU (`max_depth=3`, 2 seeds) **[ML]** | **0.95091** ± 0.00306 | — | — | **Best XGBoost** |
+| `lgbm_a_v10` | 🚀 **Hybrid `fe_v1+fe_v2` GLM-v1 Residual LightGBM** (`num_leaves=6`, 2 seeds) **[ML]** | **0.95098** ± 0.00301 | **0.95125** | **0.94820** | **Bài nộp chính #2 (Best Single)** |
+| `ens_c_v4_balanced` | 🛡️ **Balanced-Diverse Meta-Blend** (62% GBDT + 32% Pure DL + 6% GLM, 25 models) **[ML+DL]** | **0.95118** ± 0.00317 | **0.95123** | **0.94845** | Hedge cân bằng đa dạng |
+| `ens_c_v4` | 🏆 **Nested-CV Non-Neg Hybrid BCE-Opt (25 Pure ML+DL Models)** **[ML+DL]** | **0.95121** ± 0.00316 | **0.95131** | **0.94847** | **Bài nộp chính #1 (Best Overall)** |

@@ -1,7 +1,3 @@
-# ==========================================
-# Cấu hình Thí nghiệm: Baseline LightGBM
-# ==========================================
-
 experiment:
   exp_id: "lgbm_a_v1"
   member: "A"
@@ -14,22 +10,18 @@ cv:
   folds_file: "data/folds.csv"
 
 features:
-  # Cột nhãn và định danh
   target: "is_fraud"
   id_col: "id"
-  # Danh sách cột categorical cần encode hoặc chỉ định cho LightGBM
   categorical_features:
     - "merchant_category"
     - "card_type"
     - "auth_method"
     - "channel"
     - "device_type"
-  # Các cột bỏ qua không đưa vào huấn luyện
   drop_features:
     - "id"
     - "is_fraud"
 
-# Siêu tham số (Hyperparameters) của LightGBM
 model_params:
   objective: "binary"
   metric: "auc"

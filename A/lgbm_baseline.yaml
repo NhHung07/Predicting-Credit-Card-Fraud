@@ -1,14 +1,17 @@
+# Thông tin định danh thí nghiệm baseline
 experiment:
   exp_id: "lgbm_a_v1"
   member: "A"
   description: "LightGBM baseline với 24 đặc trưng gốc"
   seed: 42
 
+# Cấu hình kiểm chứng chéo
 cv:
   n_folds: 5
   stratified: true
   folds_file: "data/folds.csv"
 
+# Đặc trưng, nhãn và cột loại khỏi huấn luyện
 features:
   target: "is_fraud"
   id_col: "id"
@@ -22,6 +25,7 @@ features:
     - "id"
     - "is_fraud"
 
+# Siêu tham số mô hình LightGBM
 model_params:
   objective: "binary"
   metric: "auc"
@@ -37,6 +41,7 @@ model_params:
   n_jobs: -1
   verbose: -1
 
+# Tham số dừng sớm và in log
 train_params:
   early_stopping_rounds: 50
   verbose_eval: 200

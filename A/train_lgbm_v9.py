@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""lgbm_a_v9: Standalone fine-bin LightGBM (max_bin=1023) on hybrid fe_v1 + fe_v2."""
+"""Thí nghiệm lgbm_a_v9: LightGBM độc lập chia bin mịn trên bộ đặc trưng lai (fe_v1 + fe_v2)."""
 
 import sys
 from pathlib import Path
 
+# Thêm thư mục gốc repo vào sys.path để import A.utils và shared.*
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from A.utils import train_cv_fe
 
@@ -13,7 +14,7 @@ PARAMS = {
     "learning_rate": 0.02,
     "num_leaves": 8,
     "min_child_samples": 60,
-    "feature_fraction": 0.25,
+    "feature_fraction": 0.25,  # Giảm tỷ lệ cột lấy mẫu do số chiều hybrid lớn
     "bagging_fraction": 0.8,
     "bagging_freq": 1,
     "lambda_l1": 0.5,

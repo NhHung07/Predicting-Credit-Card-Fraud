@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""lgbm_a_v3: GLM-v1 residual-boosted shallow LightGBM on fe_digit_te."""
+"""Thí nghiệm lgbm_a_v3: LightGBM cây nông học phần dư trên logit GLM-v1 (fe_digit_te)."""
 
 import sys
 from pathlib import Path
 
+# Thêm thư mục gốc repo vào sys.path để import A.utils và shared.*
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from A.utils import train_cv_fe
 
@@ -26,5 +27,5 @@ if __name__ == "__main__":
         seeds=SEEDS,
         num_boost_round=5000,
         early_stopping=120,
-        glm_cache_name="glm_logits_cache.npz",
+        glm_cache_name="glm_logits_cache.npz",  # Khởi tạo init_score từ GLM-v1
     )

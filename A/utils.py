@@ -1,10 +1,11 @@
-"""Shared 5-fold LightGBM training utilities for member A experiments."""
+"""Tiện ích huấn luyện LightGBM 5-fold dùng chung cho các thí nghiệm của thành viên A."""
 
 import gc
 import time
 import warnings
 from pathlib import Path
 
+# Ẩn cảnh báo không ảnh hưởng tới quá trình huấn luyện
 warnings.filterwarnings("ignore")
 
 import lightgbm as lgb
@@ -21,12 +22,14 @@ from shared.fe_digit_te import (
 )
 from shared.fe_v2 import compute_fold_features_v2 as compute_fe_v2, prepare_bundle_v2
 
+# Đường dẫn chuẩn theo cấu trúc repo
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 OUTPUT_DIR = ROOT / "A" / "outputs"
 SUB_DIR = ROOT / "submissions"
 N_SPLITS = 5
 
+# Siêu tham số nền dùng chung cho mọi mô hình LightGBM
 BASE_LGB_PARAMS = {
     "objective": "binary",
     "metric": "auc",
@@ -37,9 +40,19 @@ BASE_LGB_PARAMS = {
 
 
 def _save_and_report(exp_id: str, y_all, oof_preds, test_preds, fold_aucs, t0: float):
+    """In tổng kết CV AUC và lưu OOF, dự đoán test cùng file submission.
+
+    Args:
+        exp_id: Mã định danh thí nghiệm (vd: ``lgbm_a_v10``).
+        y_all: Nhãn thật của toàn bộ tập train.
+        oof_preds: Mảng dự đoán Out-Of-Fold tương ứng với ``y_all``.
+        test_preds: Mảng dự đoán trung bình các fold trên tập test.
+        fold_aucs: Danh sách ROC-AUC của từng fold.
+        t0: Mốc thời gian bắt đầu (``time.time()``).
+    """
     overall_auc = roc_auc_score(y_all, oof_preds)
     print(
-        f"[{exp_id}] Done in {(time.time() - t0) / 60:.2f} min | "
+        f"[{exp_id}] Hoàn tất sau {(time.time() - t0) / 60:.2f} phút | "
         f"Mean: {np.mean(fold_aucs):.5f} +/- {np.std(fold_aucs):.5f} | "
         f"OOF AUC: {overall_auc:.5f} | Folds: {[round(x, 5) for x in fold_aucs]}"
     )
@@ -53,16 +66,27 @@ def _save_and_report(exp_id: str, y_all, oof_preds, test_preds, fold_aucs, t0: f
     sub_df["is_fraud"] = test_preds
     sub_path = SUB_DIR / f"{exp_id}.csv"
     sub_df.to_csv(sub_path, index=False)
-    print(f"Saved OOF, test predictions, and {sub_path}")
+    print(f"Đã lưu OOF, test predictions và {sub_path}")
 
 
 def _concat_parts(base_df, idx, blocks):
+    """Ghép ``base_df`` theo chỉ số dòng với danh sách khối đặc trưng dạng ``(arrays, cols)``."""
     parts = [base_df.iloc[idx].reset_index(drop=True)]
     parts.extend(pd.DataFrame(np.hstack(arrays), columns=cols) for arrays, cols in blocks)
     return pd.concat(parts, axis=1)
 
 
 def _build_fold_data(feature_set: str, fold: int, bundles: dict):
+    """Tạo ma trận ``(X_tr, X_va, X_te)`` chống rò rỉ cho một outer fold.
+
+    Args:
+        feature_set: Bộ đặc trưng cần dựng (``"v1"``, ``"v2"`` hoặc ``"hybrid"``).
+        fold: Chỉ số outer fold (0..``N_SPLITS - 1``).
+        bundles: Dict chứa bundle tiền xử lý của ``v1``/``v2`` và ``base_df`` dùng chung.
+
+    Returns:
+        Tuple ``(X_tr, X_va, X_te, tr_idx, va_idx)``.
+    """
     fe1 = compute_fe_v1(bundles["v1"], fold) if feature_set in ("v1", "hybrid") else None
     fe2 = compute_fe_v2(bundles["v2"], fold) if feature_set in ("v2", "hybrid") else None
     ref = fe2 if fe2 is not None else fe1
@@ -71,6 +95,7 @@ def _build_fold_data(feature_set: str, fold: int, bundles: dict):
     def make_blocks(split: str):
         blocks = []
         if fe1 is not None:
+            # Gắn tiền tố khi chạy hybrid để không trùng tên cột với fe_v2
             prefix = "v1_" if feature_set == "hybrid" else ""
             cols = [f"{prefix}{c}" for c in fe1["te_names"] + fe1["freq_names"]]
             blocks.append(([fe1[f"X_te_{split}"], fe1[f"F_{split}"]], cols))
@@ -89,12 +114,20 @@ def _build_fold_data(feature_set: str, fold: int, bundles: dict):
 
 
 def train_cv_raw(exp_id: str, params: dict, num_boost_round: int = 2500, early_stopping: int = 50):
-    """5-fold LightGBM on the 24 raw features."""
+    """Huấn luyện LightGBM 5-fold trực tiếp trên 24 đặc trưng gốc.
+
+    Args:
+        exp_id: Mã định danh thí nghiệm.
+        params: Siêu tham số riêng ghi đè lên ``BASE_LGB_PARAMS``.
+        num_boost_round: Số vòng lặp boosting tối đa.
+        early_stopping: Số vòng dừng sớm nếu AUC validation không cải thiện.
+    """
     t0 = time.time()
     train_df = pd.read_csv(DATA_DIR / "train.csv")
     test_df = pd.read_csv(DATA_DIR / "test.csv")
     train_df["fold"] = pd.read_csv(DATA_DIR / "folds.csv")["fold"]
 
+    # Chuyển kiểu dữ liệu đúng định dạng LightGBM hỗ trợ gốc
     for df in (train_df, test_df):
         for c in CAT_COLS:
             df[c] = df[c].astype("category")
@@ -113,6 +146,7 @@ def train_cv_raw(exp_id: str, params: dict, num_boost_round: int = 2500, early_s
         tr_mask = train_df["fold"] != fold
         va_mask = train_df["fold"] == fold
 
+        # Dựng Dataset với reference=dtrain để dùng chung ngưỡng chia bin
         dtrain = lgb.Dataset(train_df.loc[tr_mask, features], label=y_all[tr_mask])
         dval = lgb.Dataset(train_df.loc[va_mask, features], label=y_all[va_mask], reference=dtrain)
 
@@ -146,7 +180,22 @@ def train_cv_fe(
     early_stopping: int = 150,
     glm_cache_name: str | None = None,
 ):
-    """5-fold LightGBM on engineered features ('v1', 'v2', or 'hybrid'), optionally GLM-residual."""
+    """Huấn luyện LightGBM 5-fold (hỗ trợ multi-seed) trên đặc trưng kỹ thuật.
+
+    Hỗ trợ hai chế độ:
+    - Standalone (``glm_cache_name=None``): dự đoán trực tiếp xác suất.
+    - GLM-residual (có ``glm_cache_name``): cộng residual cây vào ``init_score``
+      (logit từ GLM) rồi áp dụng ``expit`` để chuyển về xác suất.
+
+    Args:
+        exp_id: Mã định danh thí nghiệm.
+        feature_set: Bộ đặc trưng (``"v1"``, ``"v2"`` hoặc ``"hybrid"``).
+        params: Siêu tham số riêng ghi đè lên ``BASE_LGB_PARAMS``.
+        seeds: Danh sách seed chạy trung bình trong mỗi fold.
+        num_boost_round: Số vòng lặp boosting tối đa.
+        early_stopping: Số vòng dừng sớm nếu AUC validation không cải thiện.
+        glm_cache_name: Tên file ``.npz`` cache logit GLM trong ``C/outputs/`` (nếu có).
+    """
     t0 = time.time()
     glm_cache = np.load(ROOT / "C" / "outputs" / glm_cache_name) if glm_cache_name else None
 
@@ -155,12 +204,14 @@ def train_cv_fe(
         bundles["v1"] = prepare_v1(DATA_DIR)
     if feature_set in ("v2", "hybrid"):
         bundles["v2"] = prepare_bundle_v2(DATA_DIR)
+    # Ưu tiên bundle v2 làm bảng base_df tham chiếu khi chạy hybrid
     primary = bundles["v2"] if "v2" in bundles else bundles["v1"]
     bundles["base_df"] = primary["base_df"]
 
     n_train = primary["n_train"]
     y_all = primary["y_all"]
     n_test = len(bundles["base_df"]) - n_train
+    # Truyền max_bin ngay lúc dựng Dataset để histogram khớp tham số huấn luyện
     ds_params = {"max_bin": params["max_bin"]} if "max_bin" in params else None
 
     oof_preds = np.zeros(n_train, dtype=np.float64)
@@ -180,6 +231,7 @@ def train_cv_fe(
         else:
             tr_init = va_init = te_init = None
 
+        # Dựng sẵn histogram một lần cho mọi seed và giải phóng X_tr để tiết kiệm RAM
         dtrain = lgb.Dataset(
             X_tr, label=y_tr, init_score=tr_init, params=ds_params, free_raw_data=True
         ).construct()
@@ -201,11 +253,13 @@ def train_cv_fe(
                 valid_sets=[dval],
                 callbacks=[lgb.early_stopping(stopping_rounds=early_stopping, verbose=False)],
             )
+            # Khi có init_score, cộng trung bình ở không gian logit (raw_score=True)
             val_sum += model.predict(X_va, raw_score=use_raw) / len(seeds)
             test_sum += model.predict(X_te, raw_score=use_raw) / len(seeds)
             best_iters.append(model.best_iteration)
             del model
 
+        # Chuyển tổng logit nền GLM + residual về xác suất; standalone giữ nguyên xác suất
         val_prob = expit(va_init + val_sum) if use_raw else val_sum
         oof_preds[va_idx] = val_prob
         test_preds += (expit(te_init + test_sum) if use_raw else test_sum) / N_SPLITS
